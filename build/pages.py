@@ -206,7 +206,7 @@ save('school-policies',shell('school-policies','School Policies',pol,'info','','
 t=fix(rd('privacy-policy')); lede=re.search(r'^# .*\n\n(.*)',t).group(1) if False else ''
 save('privacy-policy',shell('privacy-policy','Cookies, Privacy and Data Protection',md(t),'info','','Find out more about cookies and how you can control them.'))
 # news
-news='''<p>School news and updates appear here.</p><article class="news-item"><p class="eyebrow">Latest news</p><h2><a href="merchandise.html">Sunningdale School Merchandise</a></h2><p>If you would like to order any items, please visit our online shop.</p><a class="btn btn-outline btn-sm" href="merchandise.html">Read more</a></article>'''
+news='''<p>School news and updates appear here.</p><article class="news-item"><p class="note">Latest news</p><h2><a href="merchandise.html">Sunningdale School Merchandise</a></h2><p>If you would like to order any items, please visit our online shop.</p><a class="btn btn-outline btn-sm" href="merchandise.html">Read more</a></article>'''
 save('news',shell('news','News',news,'news','','Updates from around the school.'))
 save('school-notes',shell('school-notes','School Notes','<p>If you are an Old Sunningdalian or a former parent and you would like a copy of the School Notes from a previous term, please <a href="contact-us.html">get in touch with us</a>.</p>','news','','The termly record of school life.'))
 save('merchandise',shell('merchandise','School Merchandise','<p>If you would like to order any items, please visit our online shop.</p><p><a class="btn btn-brass" href="'+LIVE+'news/sunningdale-school-merchandise/" rel="noopener">Sunningdale School Online Shop</a></p>','news','','Sunningdale School clothing and gifts.'))
