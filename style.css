@@ -231,3 +231,4 @@ details,.accordion{border-color:var(--line)}
 @media(max-width:640px){.hero h1{font-size:2.2rem}.hero-photo{border-radius:16px}.banner{height:150px}.gal-grid{gap:10px}.factbar dl>div{border:0!important;padding:14px 12px 14px 0}.factbar dl{grid-template-columns:repeat(2,1fr)!important}.factbar dl>div:last-child{grid-column:auto}}
 .gallery{display:block;grid-template-columns:none}
 .values .btn-ghost{color:var(--navy);border-color:var(--navy)}.values .btn-ghost:hover{background:var(--navy);color:#fff}
+.js .ph:not(.ok){display:none}.js .hero-in:has(.hero-photo:not(.ok)){grid-template-columns:minmax(0,760px)}.gallery[hidden]{display:none}

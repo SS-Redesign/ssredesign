@@ -1,3 +1,4 @@
+document.documentElement.classList.add('js');
 (function(){
 var btn=document.querySelector('.menu-btn'),nav=document.getElementById('nav');
 btn&&btn.addEventListener('click',function(){var o=nav.classList.toggle('open');btn.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':''});
@@ -21,6 +22,6 @@ for(var i=0;i<cells;i++){var x=new Date(start);x.setDate(start.getDate()+i);var 
 em.textContent='No '+(c.dataset.kind==='events'?'events':'fixtures')+' are published for '+mons[d.getMonth()]+' '+d.getFullYear()+'.'}
 c.querySelector('.cal-prev').onclick=function(){d.setMonth(d.getMonth()-1);draw()};c.querySelector('.cal-next').onclick=function(){d.setMonth(d.getMonth()+1);draw()};c.querySelector('.cal-today').onclick=function(){d=new Date();d.setDate(1);draw()};draw()}
 // hide photo placeholders if a remote photo cannot be loaded
-document.querySelectorAll('.ph').forEach(function(el){var m=/url\(["']?([^"')]+)/.exec(el.getAttribute('style')||'');if(!m)return;var i=new Image();i.onerror=function(){el.classList.add('noimg')};i.src=m[1]});
-setTimeout(function(){var g=document.querySelector('.gallery');if(g&&g.querySelectorAll('.noimg').length>2)g.hidden=true},2500);
+document.querySelectorAll('.ph').forEach(function(el){var m=/url\(["']?([^"')]+)/.exec(el.getAttribute('style')||'');if(!m)return;var i=new Image();i.onload=function(){el.classList.add('ok')};i.onerror=function(){el.classList.add('noimg')};i.src=m[1]});
+setTimeout(function(){var g=document.querySelector('.gallery');if(g&&g.querySelectorAll('.ok').length<3)g.hidden=true},2500);
 })();
