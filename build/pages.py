@@ -2,7 +2,20 @@ import re,os,json
 from lib import *
 from sitecfg import *
 OUT='/home/user/workspace/site/'
-def save(slug,html): open(OUT+slug+'.html','w').write(html)
+EXTRA={'art':[('art-gallery/lemon.jpg','Pupil artwork: lemon'),('art-gallery/art-1.jpg','Pupil artwork'),('art-gallery/spaceship.jpg','Pupil artwork: spaceship'),('art-gallery/beach.jpg','Pupil artwork: beach'),('art-gallery/sunningdale-school.jpg','Pupil artwork: Sunningdale School'),('images/Sunningdale-Prep-School-098.jpg','Art at Sunningdale')],
+'london-bus':[('1713438277165-fb12a902-35ae-4d9f-aeed-a1353ff9cc23_1.jpg','The Sunningdale London bus')],
+'history':[('images/history.png','Sunningdale School through the years')],
+'leavers-destinations':[('Boys-Destinations-page-001-scaled-e1686229854438.jpg','Where Sunningdale boys have gone on to')],
+'safeguarding':[('Sunningdale-Poster-724x1024.jpg','Safeguarding poster')],
+'staff-vacancies':[('School-Map-copy.png','Map of the school grounds')],
+'departments':[('images/science-1.jpg','Science'),('images/science-2.jpg','Science'),('images/reptiles1.jpg','The school reptiles'),('images/reptiles2.jpg','The school reptiles')]}
+def save(slug,html):
+    ex=EXTRA.get(slug)
+    if ex:
+        figs=''.join(fig(n,a) for n,a in ex)
+        figs=f'<div class="figs figs-{min(len(ex),3)}">{figs}</div>'
+        html=html.replace('</article>',figs+'</article>',1)
+    open(OUT+slug+'.html','w').write(html)
 def split_h2(t):
     """first '## ' heading -> lede, rest body"""
     t=fix(t); m=re.search(r'^## (.+)$',t,re.M)
@@ -153,7 +166,9 @@ def cardparse(blk):
     return name,role,bio,hob
 def staffcard(n,r,b,h,feat=False):
     ini=''.join(w[0] for w in n.split()[:2])
-    return f'<article class="person{" person-feat" if feat else ""}"><div class="avatar" aria-hidden="true">{ini}</div><div><h3>{n}</h3><p class="role">{inline(r)}</p>'+(f'<p>{inline(b)}</p>' if b else '')+(f'<p class="hobbies"><strong>Hobbies</strong> {inline(h)}</p>' if h else '')+'</div></article>'
+    src=STAFFIMG.get(n.strip())
+    im=f'<img src="{UP+src}" alt="{n}" loading="lazy" onerror="this.remove()">' if src else ''
+    return f'<article class="person{" person-feat" if feat else ""}"><div class="avatar"><span aria-hidden="true">{ini}</span>{im}</div><div><h3>{n}</h3><p class="role">{inline(r)}</p>'+(f'<p>{inline(b)}</p>' if b else '')+(f'<p class="hobbies"><strong>Hobbies</strong> {inline(h)}</p>' if h else '')+'</div></article>'
 body=''
 groups=[g for g in groups if g.strip()]
 for gi,g in enumerate(groups):

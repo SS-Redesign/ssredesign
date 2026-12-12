@@ -25,3 +25,5 @@ c.querySelector('.cal-prev').onclick=function(){d.setMonth(d.getMonth()-1);draw(
 document.querySelectorAll('.ph').forEach(function(el){var m=/url\(["']?([^"')]+)/.exec(el.getAttribute('style')||'');if(!m)return;var i=new Image();i.onload=function(){el.classList.add('ok')};i.onerror=function(){el.classList.add('noimg')};i.src=m[1]});
 setTimeout(function(){var g=document.querySelector('.gallery');if(g&&g.querySelectorAll('.ok').length<3)g.hidden=true},2500);
 })();
+
+(function(){var v=document.querySelector('.hero-video');if(!v)return;if(!window.matchMedia('(min-width:921px)').matches||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;v.src=v.dataset.src;v.addEventListener('playing',function(){v.classList.add('on')});v.play&&v.play().catch(function(){})})();

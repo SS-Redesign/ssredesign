@@ -1,12 +1,10 @@
 from sitecfg import *
 from pages import save
 def ph(n,cls='ph'): return f'<div class="{cls}" style="--img:url(\'{photo(n)}\')" role="presentation"></div>'
-hero=f'''<section class="hero"><div class="wrap hero-in"><div class="hero-copy"><p class="hero-kicker">A boys’ boarding prep school in Berkshire, for ages 7 to 13</p>
+hero=f'''<section class="hero" style="--img:url('{photo(PH['home'])}')"><div class="wrap hero-in"><div class="hero-copy"><p class="hero-kicker">A boys’ boarding prep school in Berkshire, for ages 7 to 13</p>
 <h1>Small enough to know every boy. <em>Big enough to change his life.</em></h1>
 <p class="hero-sub">Sunningdale is a small, family-run school within easy reach of London. We offer full boarding, weekly boarding and day places.</p>
-<div class="hero-actions"><a class="btn btn-brass" href="open-mornings.html">Book a visit</a><a class="btn btn-outline" href="headmasters-welcome.html">Read the Headmaster’s welcome</a></div></div>
-<div class="ph hero-photo" style="--img:url('{photo(PH['home'])}')" role="presentation"></div></div></section>
-<section class="factbar" aria-label="Sunningdale at a glance"><div class="wrap"><dl><div><dt>110</dt><dd>boys in the school</dd></div><div><dt>1874</dt><dd>founded, in the Dawson family since 1967</dd></div><div><dt>25 acres</dt><dd>of gardens and grounds</dd></div><div><dt>45 minutes</dt><dd>from London</dd></div><div><dt>20 minutes</dt><dd>from Heathrow</dd></div></dl></div></section>'''
+<div class="hero-actions"><a class="btn btn-brass" href="open-mornings.html">Book a visit</a><a class="btn btn-outline" href="headmasters-welcome.html">Read the Headmaster’s welcome</a></div></div></div></section>'''
 welcome='''<section class="section welcome"><div class="wrap split"><div><h2>Every boy becomes the best version of himself</h2></div><div class="prose">
 <p>Sunningdale is a small, family-run boys’ boarding prep school in Berkshire, within easy reach of London. We offer full boarding, weekly boarding and day places for boys aged 7 to 13. We are proud to be a boys’ school.</p>
 <p>Our size means we get to know each boy well, understand what interests him and see where he needs encouragement or a little more challenge. We’re ambitious for our boys and proud that they go on to some of the best senior schools in the country. Just as importantly, we want them to enjoy their childhood, with plenty of sport, outdoor adventure and time with their friends.</p>
