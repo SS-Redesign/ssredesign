@@ -42,7 +42,7 @@ p{margin:0 0 1.1em}
 /* hero */
 .hero{position:relative;color:#fff;background:linear-gradient(110deg,rgba(11,26,54,.94) 0%,rgba(11,26,54,.78) 45%,rgba(11,26,54,.35) 100%),var(--img) center/cover,radial-gradient(circle at 80% 30%,#2b4a8a,transparent 55%),var(--navy);min-height:min(76vh,680px);display:flex;align-items:center;padding:80px 0 120px}
 .hero-in{width:100%}.hero h1{color:#fff;max-width:15ch;font-size:clamp(2.5rem,6.2vw,4.6rem);font-weight:400}.hero h1 em{color:var(--brass-l);font-style:italic}
-.hero-sub{max-width:52ch;font-size:1.15rem;color:#dfe6f5;margin:24px 0 32px}.hero-actions{display:flex;gap:14px;flex-wrap:wrap}
+.hero-sub{max-width:52ch;font-size:1.15rem;color:#dfe6f5;margin:24px 0 32px}.hero-copy>div:last-child{display:flex;gap:14px;flex-wrap:wrap}
 .factbar{margin-top:-60px;position:relative;z-index:2}.factbar .wrap>dl{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--brass);border-radius:var(--r);box-shadow:0 24px 50px -28px rgba(11,26,54,.45);display:grid;grid-template-columns:repeat(5,1fr);margin:0;padding:8px 0}
 .factbar dl>div{padding:18px 22px;border-right:1px solid var(--line)}.factbar dl>div:last-child{border:0}
 .factbar dt,.facts dt{font:500 2.1rem/1 var(--serif);color:var(--navy)}.factbar dd,.facts dd{margin:6px 0 0;color:var(--mute);font-size:.88rem;line-height:1.35}
@@ -232,3 +232,7 @@ details,.accordion{border-color:var(--line)}
 .gallery{display:block;grid-template-columns:none}
 .values .btn-ghost{color:var(--navy);border-color:var(--navy)}.values .btn-ghost:hover{background:var(--navy);color:#fff}
 .js .ph:not(.ok){display:none}.js .hero-in:has(.hero-photo:not(.ok)){grid-template-columns:minmax(0,760px)}.gallery[hidden]{display:none}
+.js .hero-in:has(.hero-photo:not(.ok)),.hero-in:has(.hero-photo.noimg){grid-template-columns:minmax(0,820px);justify-content:center;text-align:center}
+.js .hero-in:has(.hero-photo:not(.ok)) h1,.hero-in:has(.hero-photo.noimg) h1{margin-inline:auto;max-width:18ch}
+.js .hero-in:has(.hero-photo:not(.ok)) .hero-sub,.hero-in:has(.hero-photo.noimg) .hero-sub{margin-inline:auto}
+.js .hero-in:has(.hero-photo:not(.ok)) .hero-copy>div:last-child,.hero-in:has(.hero-photo.noimg) .hero-copy>div:last-child{justify-content:center}
