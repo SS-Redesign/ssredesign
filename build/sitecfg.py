@@ -44,7 +44,7 @@ def shell(slug,title,body,group,desc='',hero_lede='',aside=True,wide=False):
     peers=dict((k,ps) for k,n,ps in GROUPS)[group]
     side=''
     if aside and len(peers)>1:
-        side='<aside class="side"><nav aria-label="In this section"><p class="side-h">'+EYEBROW[group]+'</p><ul>'+''.join(f'<li><a href="{p}.html"{" aria-current=\"page\"" if p==slug else ""}>{TITLE[p]}</a></li>' for p in peers)+'</ul></nav>'+'<div class="side-card"><p class="side-card-h">Come and see us</p><p>We offer individual visits on Thursday and Saturday mornings in term time.</p><a class="btn btn-brass btn-sm" href="open-mornings.html">Book a visit</a></div></aside>'
+        side='<aside class="side"><nav aria-label="In this section"><p class="side-h">'+EYEBROW[group]+'</p><ul>'+''.join(f'<li><a href="{p}.html"{" aria-current=\"page\"" if p==slug else ""}>{TITLE[p]}</a></li>' for p in peers)+'</ul></nav>'+'</aside>'
     crumbs=f'<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span>{EYEBROW[group]}</nav>'
     main=f'<div class="wrap layout{" layout-wide" if not side else ""}"><article class="prose{" prose-wide" if wide else ""}">{body}</article>{side}</div>'
     himg=img(HERO.get(slug,PH.get(group,PH['about'])))
@@ -61,7 +61,7 @@ def page(title,desc,inner,cur=None,home=False):
 <link rel="icon" href="https://www.sunningdaleschool.co.uk/wp-content/uploads/cropped-ss-logo-32x32.png"><link rel="apple-touch-icon" href="https://www.sunningdaleschool.co.uk/wp-content/uploads/cropped-ss-logo-180x180.png">
 <link rel="stylesheet" href="style.css"></head><body{' class="home"' if home else ''}>
 <a class="skip" href="#main">Skip to content</a>
-<div class="utility"><div class="wrap util-in"><span class="util-l"><a href="tel:01344620159">01344 620159</a><a href="mailto:admissions@sunningdaleschool.co.uk">admissions@sunningdaleschool.co.uk</a></span><a class="util-parent" href="https://sunningdale.parents.isams.cloud/api/login/" rel="noopener">Parent Area</a></div></div>
+<div class="utility"><div class="wrap util-in"><span class="util-l"><a href="tel:01344620159">01344 620159</a><a class="util-mail" href="mailto:admissions@sunningdaleschool.co.uk">admissions@sunningdaleschool.co.uk</a></span><a class="util-parent" href="https://sunningdale.parents.isams.cloud/api/login/" rel="noopener">Parent Area</a></div></div>
 <header class="site-header" id="top"><div class="wrap head-in">{brand()}
 <button class="menu-btn" aria-expanded="false" aria-controls="nav"><span class="hamb" aria-hidden="true"></span><span class="sr">Menu</span></button>
 <nav id="nav" class="nav" aria-label="Main"><ul class="nav-list">{nav_html(cur)}</ul><a class="btn btn-brass btn-sm nav-cta" href="open-mornings.html">Book a visit</a></nav></div></header>
