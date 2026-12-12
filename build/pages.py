@@ -1,0 +1,217 @@
+import re,os,json
+from lib import *
+from sitecfg import *
+OUT='/home/user/workspace/site/'
+def save(slug,html): open(OUT+slug+'.html','w').write(html)
+def split_h2(t):
+    """first '## ' heading -> lede, rest body"""
+    t=fix(t); m=re.search(r'^## (.+)$',t,re.M)
+    if m and m.start()<40:
+        lede=m.group(1); rest=t[:m.start()]+t[m.end():]
+        return lede,rest
+    return '',t
+def simple(slug,group,desc=''):
+    lede,rest=split_h2(rd(slug))
+    save(slug,shell(slug,TITLE[slug],md(rest),group,desc,inline(lede)))
+SIMPLE=['life-at-sunningdale','pastoral-care','sport','la-vacquerie','academic-life','ict','art','music','drama','catering','history','headmasters-welcome','boarding','london-bus','school-policies']
+# ---- generic
+for s in ['life-at-sunningdale','pastoral-care','sport','la-vacquerie','academic-life','ict','art','music','drama','catering','history','london-bus']:
+    simple(s,group_of(s))
+# headmaster's welcome: personal
+lede,rest=split_h2(rd('headmasters-welcome'))
+body=md(rest)+'<p class="signature">Tom Dawson<span>Headmaster</span></p>'
+save('headmasters-welcome',shell('headmasters-welcome','Headmaster’s Welcome',body,'about','',inline(lede)))
+# about us: aims & six qualities
+t=fix(rd('about-us'))
+lede,rest=split_h2(t)
+q=['Kindness','Honesty','Courage','Resilience','Self-discipline','Zest for life']
+rest=re.sub(r'We encourage the boys to develop six key qualities:\n\n(?:- .*\n\n?)+','@@Q@@\n\n',rest)
+qh='<h3>Six key qualities</h3><p>We encourage the boys to develop six key qualities. We believe these qualities set the foundation for a happy and successful life.</p><ul class="qualities">'+''.join(f'<li><span>{i+1}</span>{x}</li>' for i,x in enumerate(q))+'</ul>'
+rest=rest.replace('We believe that these qualities set the foundation for a happy and successful life.','')
+b=md(rest).replace('<p>@@Q@@</p>',qh)
+facts='<dl class="facts"><div><dt>110</dt><dd>boys</dd></div><div><dt>1874</dt><dd>founded</dd></div><div><dt>25</dt><dd>acres of grounds</dd></div><div><dt>45</dt><dd>minutes from London</dd></div></dl>'
+save('about-us',shell('about-us','About Us',facts+b,'about','',inline(lede)))
+# boarding
+b=fix(rd('boarding')); parts=re.split(r'^# ',b,flags=re.M)[1:]
+body=''.join(f'<h2>{p.partition(chr(10))[0].strip()}</h2>'+md(p.partition("\n")[2]) for p in parts)
+save('boarding',shell('boarding','Boarding',body,'life','','Full and weekly boarding for boys aged 7 to 13, with weekends packed with things to do.'))
+# daily routine
+rows=[l for l in rd('daily-routine').split('\n') if re.match(r'\|\d{4}\|',l)]
+tl=''
+for r in rows:
+    tm,act=r.strip('|').split('|'); tm=tm[:2]+':'+tm[2:]
+    tl+=f'<li><time>{tm}</time><span>{inline(act)}</span></li>'
+save('daily-routine',shell('daily-routine','Daily Routine','<p>A typical day at Sunningdale, from the morning bell to evening prayers.</p><ol class="timeline">'+tl+'</ol>','life','','A busy but balanced school day.'))
+# termly events
+t=rd('termly-events'); intro=t.split('\n\n')[1]
+cols=re.findall(r'\|(Michaelmas Term|Lent Term|Summer Term)\|\n\|--\|\n((?:\|.*\|\n?)+)',t)
+cards=''.join(f'<section class="term-card"><h2>{n}</h2><ul>'+''.join(f'<li>{inline(x.strip("|"))}</li>' for x in b.strip().split('\n'))+'</ul></section>' for n,b in cols)
+save('termly-events',shell('termly-events','Termly Events','<p>'+inline(intro)+'</p><div class="term-grid">'+cards+'</div>','life','','The highlights of the school year, term by term.',wide=True))
+# term dates
+t=fix(rd('term-dates'))
+blocks=re.split(r'^## ',t,flags=re.M)[1:]
+cards=''
+for bl in blocks:
+    h,_,rest=bl.partition('\n'); lines=[l.strip() for l in rest.split('\n') if l.strip()]
+    out=f'<section class="term-card"><h2>{h.title().replace("Michaelmas","Michaelmas")}</h2>'; first=True; lab=None
+    for l in lines:
+        m=re.match(r'\*\*(.+)\*\*$',l)
+        if m: lab=m.group(1); out+=f'<h3>{lab.title()}</h3>'
+        elif first: out+=f'<p class="term-main">{l}</p>'; first=False
+        else:
+            out+=f'<p class="term-sub">{l}</p>'
+    cards+=out+'</section>'
+note='<p class="note">Dates are as currently published by the school. Please check with the school office for the latest term dates.</p>'
+save('term-dates',shell('term-dates','Term Dates','<div class="term-grid">'+cards+'</div>'+note,'news','','Terms, exeat weekends and long leaves.',wide=True))
+# leavers
+t=fix(rd('leavers-destinations')); lede,rest=split_h2(t)
+rest=re.sub(r'Over the last five years.*?\(5%\)\.','@@C@@',rest,flags=re.S)
+data=[('Eton',15),('Sherborne',14),('Charterhouse',11),('Harrow',10),('Stowe',9),('Winchester',5)]
+chart='<h3>Most popular senior schools</h3><p class="note">Over the last five years, the most popular schools for our boys have been:</p><ul class="bars">'+''.join(f'<li><span class="bar-l">{n}</span><span class="bar-t"><i style="width:{v/15*100:.0f}%"></i></span><span class="bar-v">{v}%</span></li>' for n,v in data)+'</ul>'
+rest=re.sub(r'Over the last five years[^\n]*','@@C@@',rest)
+body=md(rest).replace('<p>@@C@@</p>',chart)
+save('leavers-destinations',shell('leavers-destinations','Leavers’ Destinations',body,'adm','',inline(lede)))
+# admissions welcome
+t=fix(rd('admissions-welcome'))
+body='<p class="callout">Limited places still available for September 2025.</p>'+'''<p>Welcome to Sunningdale. We are the country’s leading family-run, boys’ boarding prep school and extremely proud of it! The school has been in the hands of the Dawson family since 1967 and we are celebrating our 150th anniversary in 2024.</p>
+<p>Although most of the boys board, we do have a number of day places available each year. Please get in touch for further details.</p>
+<p>I hope this website gives you an insight into what life at Sunningdale is like but please come and see for yourself. We offer individual visits on Thursday and Saturday mornings in term time. Please email <a href="mailto:admissions@sunningdaleschool.co.uk">admissions@sunningdaleschool.co.uk</a>. In addition, we hold Small Group Open Mornings (up to six families) each term on a Saturday. <a href="open-mornings.html">Please book here</a> to avoid disappointment.</p>
+<p>Either way, you will have a full tour of the school, meet the staff and get the opportunity to see for yourself what a fabulous educational experience Sunningdale could be for your son.</p>
+<div class="contact-row"><a class="btn btn-brass" href="open-mornings.html">Book an open morning</a><a class="btn btn-outline" href="mailto:admissions@sunningdaleschool.co.uk">admissions@sunningdaleschool.co.uk</a><a class="btn btn-outline" href="tel:01344620159">Tel: 01344 620159</a></div>'''
+save('admissions-welcome',shell('admissions-welcome','Admissions Welcome',body,'adm','','Day, weekly and full boarding places for boys aged 7 to 13.'))
+# admissions process: steps
+t=fix(rd('admissions-process'))
+intro="We are very aware that choosing a prep school may be one of the most important decisions you make for your children. We want to make that process as easy as possible. Below is an outline of what you can expect. If you have any questions, please do not hesitate to contact us on 01344 620159, or via email at admissions@sunningdaleschool.co.uk"
+sec=re.findall(r'(?:^## (Visits)|^\*\*(Registration|Offers|Acceptance|Entry at Year 5 or above|Admissions Criteria)\*\*)\n\n((?:(?!^## |^\*\*[A-Z]).*\n?)+)',t,re.M)
+steps='<ol class="steps">'
+n=0
+for a,b,tx in sec:
+    n+=1; steps+=f'<li><span class="step-n">{n}</span><div><h2>{a or b}</h2>{md(tx)}</div></li>'
+steps+='</ol>'
+save('admissions-process',shell('admissions-process','Admissions Process','<p class="intro">'+inline(intro)+'</p>'+steps,'adm','','What to expect, from your first visit to a confirmed place.'))
+# FAQ accordion
+t=fix(rd('faqs')); blocks=[b for b in t.split('\n\n')[1:]]
+acc=''
+for i in range(0,len(blocks)-1,2):
+    acc+=f'<details{" open" if i==0 else ""}><summary>{inline(blocks[i])}</summary><div>{inline(blocks[i+1])}</div></details>'
+save('faqs',shell('faqs','Frequently Asked Questions','<p>Answers to the questions prospective parents ask us most.</p><div class="accordion">'+acc+'</div>','adm','','Questions from prospective parents.'))
+# fees
+fees='''<p>Details of the termly fee are outlined below. We make every effort to keep our fees as affordable as possible and as much as possible is included in the termly fee.</p>
+<h2>Fee schedule: academic year 2025 / 2026</h2>
+<div class="tablewrap"><table class="fees"><thead><tr><th rowspan="2">Termly fees (exclusive of VAT)</th><th colspan="2">Boarding</th><th colspan="2">Day</th></tr><tr><th>UK</th><th>International</th><th>UK</th><th>International</th></tr></thead><tbody>
+<tr><td>Termly fee</td><td class="num">£11,290</td><td class="num">£12,790</td><td class="num">£8,820</td><td class="num">£10,320</td></tr>
+<tr><td>Deposit <small>(held until the end of the final term)</small></td><td class="num">£750</td><td class="num">£750</td><td class="num">£750</td><td class="num">£750</td></tr></tbody></table></div>
+<h2>Additional charges</h2>
+<div class="tablewrap"><table><tbody>
+<tr><th scope="row">School fees protection</th><td>£130.00 (boarding), £100 (day) per term</td></tr>
+<tr><th scope="row">Instrument and singing lessons</th><td>£37.50 per 40 minute lesson</td></tr>
+<tr><th scope="row">Instrument hire</th><td>£25 per instrument (including piano) per term</td></tr>
+<tr><th scope="row">Extra English lessons</th><td>£37.50 per 40 minute lesson</td></tr>
+<tr><th scope="row">Learning support lessons</th><td>£37.50 per 40 minute session</td></tr>
+<tr><th scope="row">London minibus</th><td>£20 per trip</td></tr>
+<tr><th scope="row">Mandarin, Spanish lessons</th><td>£37.50 per 40 minute lesson</td></tr>
+<tr><th scope="row">Personal accident insurance (compulsory)</th><td>£5.50 per term</td></tr>
+<tr><th scope="row">School counsellor</th><td>£25 per 20 minute session</td></tr></tbody></table></div>
+<h2>Discounts</h2><p>We offer sibling discounts of 7.5% for the second son and 15% for the third. If any parent wishes to pay the fees for their child’s entire career at Sunningdale, they would be eligible for a reduction.</p>
+<h3>Armed Forces fee discount</h3><p>From September 2025, the amount payable for pupils funded by the Continuation of Education Allowance (CEA), will be the CEA allowance plus 10% of the full boarding fee, inclusive of VAT.</p>
+<p>If you have any questions about the fees, please contact the Bursar: <a href="mailto:bursary@sunningdaleschool.org.uk">bursary@sunningdaleschool.org.uk</a></p>'''
+save('fees',shell('fees','Fees',fees,'adm','','Clear termly fees, with as much as possible included.'))
+# open mornings + forms
+def form(fields,action_subject,btn,extra=''):
+    f='<form class="form" data-subject="'+action_subject+'" novalidate>'
+    for lab,name,typ,req in fields:
+        r=' required' if req else ''
+        if typ=='textarea': f+=f'<label>{lab}{" *" if req else ""}<textarea name="{name}" rows="5"{r}></textarea></label>'
+        else: f+=f'<label>{lab}{" *" if req else ""}<input type="{typ}" name="{name}"{r}></label>'
+    f+=extra+f'<button class="btn btn-brass" type="submit">{btn}</button><p class="form-note" role="status">Submitting opens your email app with this message addressed to the school office.</p></form>'
+    return f
+om='<p>If you would like to attend one of our small group open mornings, please complete the form below. We limit numbers for these events to six families so that you can get the most out of your visit.</p><p>If you would prefer to have an individual tour with the Headmaster, please call our Admissions Registrar, Mrs Susannah Knight on <a href="tel:01344620159">01344 620159</a>.</p><h2>Request a place</h2>'+form([('Name','name','text',1),('Email','email','email',1),('Telephone','tel','tel',1),('Your son’s age and expected year of entry','son','text',0),('Message','msg','textarea',0)],'Open morning request','Request a place')
+save('open-mornings',shell('open-mornings','Small Group Open Mornings',om,'adm','','Up to six families at a time, each term on a Saturday.'))
+cu='<div class="contact-cards"><div><h2>Visit</h2><address>Sunningdale School<br>Sunningdale, Berkshire<br>SL5 9PY</address><a href="https://goo.gl/maps/4yx6L2AhoJy" rel="noopener">View on map</a></div><div><h2>Call</h2><p><a href="tel:01344620159">01344 620159</a></p></div><div><h2>Email</h2><p><a href="mailto:admissions@sunningdaleschool.co.uk">admissions@sunningdaleschool.co.uk</a></p></div></div><p>45 minutes from London, 20 minutes from Heathrow and 15 minutes from the M3, M4 and M25 motorways.</p><h2>Send us a message</h2><p>Alternatively, please complete this form and we will get in touch as soon as possible.</p>'+form([('Name','name','text',1),('Email','email','email',1),('Telephone','tel','tel',1),('Message','msg','textarea',0)],'Website enquiry','Send message')
+save('contact-us',shell('contact-us','Contact Us',cu,'contact','','We would love to hear from you.',aside=False,wide=True))
+# old boys
+countries=['United Kingdom','Ireland','France','Spain','Switzerland','United States','Hong Kong','Singapore','Australia','South Africa','Other']
+ob=md(fix(rd('old-boys').split('Name *')[0]) or '')+'<p>Old Sunningdalians: keep in touch with the school and your contemporaries. We store the details of Old Boys on our database. We do not divulge such information to any third party without prior permission.</p>'
+ob+=form([('Name','name','text',1),('From (year)','from','text',0),('To (year)','to','text',0),('Address','addr','text',1),('Email','email','email',1)],'Old Boys update','Send details','<fieldset class="checks"><label class="check"><input type="checkbox" name="nonews"> I do not wish to receive the Sunningdale E-Newsletter and School Notes</label><label class="check"><input type="checkbox" name="noevents"> I do not wish to be contacted by Sunningdale School with information regarding Old Boys events</label><label class="check"><input type="checkbox" name="remove"> Please remove me from the database</label></fieldset>')
+save('old-boys',shell('old-boys','Old Boys',ob,'about','','Staying in touch with Old Sunningdalians.'))
+# what others say
+t=fix(rd('what-others-say')); pairs=re.findall(r'(.+?)\n\n\*\*(.+?)\*\*',t.split('\n\n',1)[1],re.S)
+q=''.join(f'<figure class="quote{" quote-lg" if i==0 else ""}"><blockquote>{inline(a.strip())}</blockquote><figcaption>{inline(b.strip())}</figcaption></figure>' for i,(a,b) in enumerate(pairs))
+save('what-others-say',shell('what-others-say','What Others Say','<div class="quote-grid">'+q+'</div>','about','','In the words of parents and visitors.',wide=True))
+# staff
+t=fix(rd('staff')); groups=re.split(r'^# ',t,flags=re.M)
+def cardparse(blk):
+    h,_,rest=blk.partition('\n'); name=h.strip(); paras=[p.strip() for p in rest.split('\n\n') if p.strip()]
+    role='';bio='';hob=''
+    for p in paras:
+        m=re.match(r'\*\*(.+?)\s*:?\s*\*\*\s*:?\s*(.*)',p,re.S)
+        if m and m.group(1).lower().startswith('hobbies'): hob=m.group(2).strip(' :')
+        elif m and not role: role=m.group(1).strip(' :'); bio=m.group(2).strip(' :')
+        elif not role and len(p)<70: role=p
+        else: bio+=(' ' if bio else '')+p
+    bio=re.sub(r'^[\s:*|]+','',bio)
+    return name,role,bio,hob
+def staffcard(n,r,b,h,feat=False):
+    ini=''.join(w[0] for w in n.split()[:2])
+    return f'<article class="person{" person-feat" if feat else ""}"><div class="avatar" aria-hidden="true">{ini}</div><div><h3>{n}</h3><p class="role">{inline(r)}</p>'+(f'<p>{inline(b)}</p>' if b else '')+(f'<p class="hobbies"><strong>Hobbies</strong> {inline(h)}</p>' if h else '')+'</div></article>'
+body=''
+groups=[g for g in groups if g.strip()]
+for gi,g in enumerate(groups):
+    if gi==0:
+        g=g.partition('\n')[2]
+        blks=re.split(r'^## ',g,flags=re.M)[1:]; body+='<h2>Teaching staff</h2><div class="people">'+''.join(staffcard(*cardparse(b),feat=(i<2)) for i,b in enumerate(blks))+'</div>'
+    else:
+        h,_,rest=g.partition('\n'); blks=re.split(r'^## ',rest,flags=re.M)[1:]
+        body+=f'<h2>{h.strip()}</h2><div class="people">'+''.join(staffcard(*cardparse(b)) for b in blks)+'</div>'
+save('staff',shell('staff','Staff',body,'about','','The people who teach, house and look after the boys.',aside=False,wide=True))
+# departments
+t=fix(rd('departments')); intro_part,_,subj=t.partition('# The Subjects We Teach')
+li,ri=split_h2(intro_part.replace('### The boys are taught by subject specialists throughout the school.',''))
+blocks=re.split(r'^(?:### |\*\*)AIMS',subj,flags=re.M)[1:]
+names=['Classics','English','Mathematics','French','Theology, Philosophy & Religion','History','Geography','Science']
+bl=['### AIMS'+b if not b.startswith('**') else b for b in blocks]
+bl=['### AIMS'+b for b in blocks]
+sci=''
+m=re.search(r'\nSunningdale boasts a thriving.*?(?=\n###|\Z)',bl[6],re.S)
+if m: sci=m.group(0); bl[6]=bl[6].replace(sci,'')
+bl[7]=sci+'\n\n'+bl[7]
+acc=''.join(f'<details id="{re.sub("[^a-z]","",n.lower())}"{" open" if i==0 else ""}><summary>{n}</summary><div class="dept-body">{md(b)}</div></details>' for i,(n,b) in enumerate(zip(names,bl)))
+chips='<ul class="chips">'+''.join(f'<li><a href="#{re.sub("[^a-z]","",n.lower())}">{n}</a></li>' for n in names)+'</ul>'
+others='<h2>More departments</h2><div class="mini-cards">'+''.join(f'<a href="{s}.html"><strong>{TITLE[s]}</strong><span>View department</span></a>' for s in ['ict','design-technology','art','music','drama','learning-support'])+'</div>'
+save('departments',shell('departments','Departments','<p class="intro">'+inline('The boys are taught by subject specialists throughout the school.')+'</p>'+md(ri)+'<h2>The subjects we teach</h2>'+chips+'<div class="accordion">'+acc+'</div>'+others,'acad','',inline(li)))
+# design technology
+t=fix(rd('design-technology')); ps=t.split('\n')[2:]
+save('design-technology',shell('design-technology','Design Technology',md('\n\n'.join(p for p in ps if p.strip())),'acad','','Making, designing and evaluating, from first projects to independent ideas.'))
+# learning support
+t=fix(rd('learning-support')).replace('Please click on this link to view the\n\n**Learning Support Policy**','')
+body=md(t)+'<p><a class="btn btn-outline" href="school-policies.html">Learning Support Policy</a></p>'
+save('learning-support',shell('learning-support','Learning Support',body,'acad','','Individual programmes within small classes.'))
+# safeguarding
+t=fix(rd('safeguarding')); t=t.replace('__Key Details__','')
+save('safeguarding',shell('safeguarding','Safeguarding',md(t.replace('__Policy Statement__','## Policy statement').replace('__Aims__','## Aims')),'info','','The safety and well-being of every boy is of paramount importance.'))
+# inspection
+body='''<p>For all ISI reports on Sunningdale School, please <a href="https://www.isi.net" rel="noopener">visit the Independent Schools Inspectorate</a>.</p>
+<h2>ISI 2018 report</h2><p>Comments from the ISI Inspection Report, November 2018. The Educational Quality Inspection is divided into two parts. We were graded as excellent, the highest grade available, in both areas.</p>
+<div class="verdicts"><figure class="verdict"><span>Excellent</span><blockquote>The quality of pupils’ academic and other achievements is excellent.</blockquote></figure><figure class="verdict"><span>Excellent</span><blockquote>The quality of the pupils’ personal development is excellent.</blockquote></figure></div>'''
+t=fix(rd('inspection-report'))
+for h in ['Academic','Pastoral','Extra-curricular']:
+    m=re.search(r'\*\*'+h+r'\*\*\n\n((?:- .*\n\n?)+)',t)
+    body+=f'<h3>{h}</h3><ul>'+''.join(f'<li>{inline(x[2:])}</li>' for x in m.group(1).strip().split('\n') if x.startswith('- '))+'</ul>'
+body+='<h2>Inspection reports to download</h2><ul><li>Sunningdale School PMI Report, February 2024</li><li>Regulatory Compliance Inspection, 2023</li></ul><p class="note">Reports are available from the school office and the ISI website.</p>'
+save('inspection-report',shell('inspection-report','Inspection Report',body,'info','','Graded excellent in both areas of the Educational Quality Inspection.'))
+save('staff-vacancies',shell('staff-vacancies','Staff Vacancies','<p class="callout">There are currently no vacancies.</p><p>If you would like to hear about future opportunities, please <a href="contact-us.html">get in touch</a>.</p>','info','','Join the Sunningdale team.'))
+pol='<p>To download, please click on the file name below.</p><ul class="docs"><li><a href="'+LIVE+'school-policies/" rel="noopener"><strong>Educational and welfare provision</strong><span>Download from the school</span></a></li><li><a href="'+LIVE+'school-policies/" rel="noopener"><strong>Statement of Boarding Principles and Practice</strong><span>Download from the school</span></a></li></ul>'
+save('school-policies',shell('school-policies','School Policies',pol,'info','','Policies and statements.'))
+# privacy
+t=fix(rd('privacy-policy')); lede=re.search(r'^# .*\n\n(.*)',t).group(1) if False else ''
+save('privacy-policy',shell('privacy-policy','Cookies, Privacy and Data Protection',md(t),'info','','Find out more about cookies and how you can control them.'))
+# news
+news='''<p>School news and updates appear here.</p><article class="news-item"><p class="eyebrow">Latest news</p><h2><a href="merchandise.html">Sunningdale School Merchandise</a></h2><p>If you would like to order any items, please visit our online shop.</p><a class="btn btn-outline btn-sm" href="merchandise.html">Read more</a></article>'''
+save('news',shell('news','News',news,'news','','Updates from around the school.'))
+save('school-notes',shell('school-notes','School Notes','<p>If you are an Old Sunningdalian or a former parent and you would like a copy of the School Notes from a previous term, please <a href="contact-us.html">get in touch with us</a>.</p>','news','','The termly record of school life.'))
+save('merchandise',shell('merchandise','School Merchandise','<p>If you would like to order any items, please visit our online shop.</p><p><a class="btn btn-brass" href="'+LIVE+'news/sunningdale-school-merchandise/" rel="noopener">Sunningdale School Online Shop</a></p>','news','','Sunningdale School clothing and gifts.'))
+# calendars
+def cal(slug,title,kind):
+    body=f'<div class="calendar" data-kind="{kind}"><div class="cal-bar"><button type="button" class="cal-prev" aria-label="Previous month">&larr;</button><h2 class="cal-title" aria-live="polite"></h2><button type="button" class="cal-next" aria-label="Next month">&rarr;</button><button type="button" class="cal-today btn btn-outline btn-sm">Today</button></div><div class="cal-grid" role="grid"></div><p class="cal-empty"></p></div><p class="note">Term dates are on the <a href="term-dates.html">Term Dates</a> page. For event details, please <a href="contact-us.html">contact the school office</a>.</p>'
+    save(slug,shell(slug,title,body,'news','',('Events for parents and boys through the term.' if kind=='events' else 'Matches and fixtures for every team.'),wide=True))
+cal('calendar','School Calendar','events'); cal('fixture-list','Fixture List','fixtures')

@@ -1,0 +1,66 @@
+import re
+UP='https://www.sunningdaleschool.co.uk/wp-content/uploads/'
+def photo(n): return UP+n+'.jpg'
+PH={'home':'DJI_0203-1-scaled','about':'DJI_0222-scaled','adm':'SunningdaleMay26MP_023-scaled','life':'SunningdaleMay26MP_081-scaled','acad':'SunningdaleMay26MP_112-scaled','news':'SunningdaleMay26MP_165-scaled','info':'SunningdaleMay26MP_040-scaled','contact':'DJI_0229-scaled'}
+GALLERY=['SunningdaleMay26MP_126-scaled','SunningdaleMay26MP_162-scaled','SunningdaleMay26MP_192-scaled','SunningdaleMay26MP_066-scaled','SunningdaleMay26MP_001-scaled','SunningdaleMay26MP_040-scaled']
+# slug, title, group, md source (or None for custom), lede
+GROUPS=[
+('about','About',[ 'about-us','headmasters-welcome','staff','what-others-say','history','old-boys']),
+('adm','Admissions',['admissions-welcome','open-mornings','admissions-process','faqs','fees','leavers-destinations','london-bus']),
+('life','School Life',['life-at-sunningdale','daily-routine','boarding','pastoral-care','sport','termly-events','la-vacquerie','catering']),
+('acad','Academic Life',['academic-life','departments','ict','design-technology','art','music','drama','learning-support']),
+('news','News & Dates',['news','school-notes','merchandise','calendar','fixture-list','term-dates']),
+('info','School Information',['safeguarding','inspection-report','staff-vacancies','school-policies','privacy-policy']),
+('contact','Contact',['contact-us']),
+]
+TITLE={'about-us':'About Us','headmasters-welcome':'Headmaster’s Welcome','staff':'Staff','what-others-say':'What Others Say','history':'History','old-boys':'Old Boys',
+'admissions-welcome':'Admissions Welcome','open-mornings':'Open Mornings','admissions-process':'Admissions Process','faqs':'Frequently Asked Questions','fees':'Fees','leavers-destinations':'Leavers’ Destinations','london-bus':'London Bus',
+'life-at-sunningdale':'Life at Sunningdale','daily-routine':'Daily Routine','boarding':'Boarding','pastoral-care':'Pastoral Care','sport':'Sport','termly-events':'Termly Events','la-vacquerie':'La Vacquerie','catering':'Catering',
+'academic-life':'Academic Life','departments':'Departments','ict':'ICT','design-technology':'Design Technology','art':'Art','music':'Music','drama':'Drama','learning-support':'Learning Support',
+'news':'News','school-notes':'School Notes','merchandise':'School Merchandise','calendar':'School Calendar','fixture-list':'Fixture List','term-dates':'Term Dates',
+'safeguarding':'Safeguarding','inspection-report':'Inspection Report','staff-vacancies':'Staff Vacancies','school-policies':'School Policies','privacy-policy':'Cookies, Privacy and Data Protection','contact-us':'Contact Us'}
+EYEBROW={g[0]:g[1] for g in GROUPS}
+def group_of(slug):
+    for k,n,ps in GROUPS:
+        if slug in ps: return k
+LIVE='https://www.sunningdaleschool.co.uk/'
+def nav_html(cur=None):
+    top=[g for g in GROUPS if g[0] not in('info','contact')]
+    s=''
+    for k,n,ps in top:
+        items=''.join(f'<li><a href="{p}.html"{" aria-current=\"page\"" if p==cur else ""}>{TITLE[p]}</a></li>' for p in ps)
+        s+=f'<li class="has-sub{" is-current" if cur in ps else ""}"><button class="sub-toggle" aria-expanded="false">{n}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><ul class="sub">{items}</ul></li>'
+    s+=f'<li class="{"is-current" if cur=="contact-us" else ""}"><a class="toplink" href="contact-us.html">Contact</a></li>'
+    return s
+def shell(slug,title,body,group,desc='',hero_lede='',aside=True,wide=False):
+    ph=photo(PH[group]) if group in PH else photo(PH['about'])
+    peers=dict((k,ps) for k,n,ps in GROUPS)[group]
+    side=''
+    if aside and len(peers)>1:
+        side='<aside class="side"><nav aria-label="In this section"><p class="side-h">'+EYEBROW[group]+'</p><ul>'+''.join(f'<li><a href="{p}.html"{" aria-current=\"page\"" if p==slug else ""}>{TITLE[p]}</a></li>' for p in peers)+'</ul></nav>'+'<div class="side-card"><p class="side-card-h">See it for yourself</p><p>Individual visits run on Thursday and Saturday mornings in term time.</p><a class="btn btn-brass btn-sm" href="open-mornings.html">Book a visit</a></div></aside>'
+    crumbs=f'<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span>{EYEBROW[group]}</nav>'
+    main=f'<div class="wrap layout{" layout-wide" if not side else ""}"><article class="prose{" prose-wide" if wide else ""}">{body}</article>{side}</div>'
+    hero=f'<header class="page-hero" style="--img:url(\'{ph}\')"><div class="wrap">{crumbs}<p class="eyebrow">{EYEBROW[group]}</p><h1>{title}</h1>{f"<p class=lede>{hero_lede}</p>" if hero_lede else ""}</div></header>'
+    return page(title+' — Sunningdale School',desc,hero+'<main id="main">'+main+cta_band()+'</main>',cur=slug)
+def cta_band():
+    return '''<section class="cta-band"><div class="wrap cta-in"><div><p class="eyebrow eyebrow-light">Come and see</p><h2>You’ll understand Sunningdale in an hour on site.</h2><p>Tour the school, meet the staff and see the boys at work and play, with the Headmaster or a senior member of staff.</p></div><div class="cta-actions"><a class="btn btn-brass" href="open-mornings.html">Book a visit</a><a class="btn btn-ghost" href="tel:01344620159">01344 620159</a></div></div></section>'''
+def page(title,desc,inner,cur=None,home=False):
+    return f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><meta name="description" content="{desc or 'Sunningdale is a small, family-run boys’ boarding prep school in Berkshire for boys aged 7 to 13.'}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2313264a'/%3E%3Ctext x='16' y='23' font-family='serif' font-size='20' text-anchor='middle' fill='%23d6ad63'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css"></head><body{' class="home"' if home else ''}>
+<a class="skip" href="#main">Skip to content</a>
+<div class="utility"><div class="wrap util-in"><span class="util-l"><a href="tel:01344620159">01344 620159</a><a href="mailto:admissions@sunningdaleschool.co.uk">admissions@sunningdaleschool.co.uk</a></span><a class="util-parent" href="https://sunningdale.parents.isams.cloud/api/login/" rel="noopener">Parent Area</a></div></div>
+<header class="site-header" id="top"><div class="wrap head-in"><a class="brand" href="index.html" aria-label="Sunningdale School, home"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-text"><span class="brand-name">Sunningdale</span><span class="brand-sub">School &middot; Berkshire &middot; Est. 1874</span></span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="nav"><span class="hamb" aria-hidden="true"></span><span class="sr">Menu</span></button>
+<nav id="nav" class="nav" aria-label="Main"><ul class="nav-list">{nav_html(cur)}</ul><a class="btn btn-brass btn-sm nav-cta" href="open-mornings.html">Book a visit</a></nav></div></header>
+{inner}
+<footer class="site-footer"><div class="wrap foot-grid"><div class="foot-brand"><a class="brand brand-light" href="index.html"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-text"><span class="brand-name">Sunningdale</span><span class="brand-sub">School &middot; Berkshire &middot; Est. 1874</span></span></a><p>A small, family-run boys’ boarding prep school for boys aged 7 to 13. Full boarding, weekly boarding and day places.</p>
+<ul class="social"><li><a href="https://en-gb.facebook.com/SunningdaleSchool/" rel="noopener">Facebook</a></li><li><a href="https://twitter.com/sunningdalesch?lang=en" rel="noopener">X</a></li><li><a href="https://www.youtube.com/user/SunningdaleSchool1" rel="noopener">YouTube</a></li><li><a href="https://www.instagram.com/sunningdalesch/" rel="noopener">Instagram</a></li></ul></div>
+<div><h2 class="foot-h">Get in touch</h2><address>Sunningdale School<br>Sunningdale, Berkshire<br>SL5 9PY<br><a href="tel:01344620159">01344 620159</a><br><a href="mailto:admissions@sunningdaleschool.co.uk">admissions@sunningdaleschool.co.uk</a><br><a href="https://goo.gl/maps/4yx6L2AhoJy" rel="noopener">View on map</a></address></div>
+<div><h2 class="foot-h">Useful links</h2><ul><li><a href="contact-us.html">Contact Us</a></li><li><a href="fixture-list.html">Fixture List</a></li><li><a href="calendar.html">School Calendar</a></li><li><a href="term-dates.html">Term Dates</a></li><li><a href="news.html">News</a></li><li><a href="privacy-policy.html">Privacy Policy</a></li></ul></div>
+<div><h2 class="foot-h">School information</h2><ul><li><a href="safeguarding.html">Safeguarding</a></li><li><a href="inspection-report.html">Inspection Report</a></li><li><a href="school-policies.html">School Policies</a></li><li><a href="staff-vacancies.html">Staff Vacancies</a></li><li><a href="https://www.isc.co.uk/schools/england/berkshire/sunningdale/sunningdale-school/" rel="noopener">Independent Schools Council</a></li><li><a href="https://www.goodschoolsguide.co.uk/schools/sunningdale-school-ascot#tab_review" rel="noopener">Good Schools Guide</a></li></ul></div></div>
+<div class="wrap foot-base"><span>&copy; <span id="yr">2026</span> Sunningdale School</span><a href="#top">Back to top</a></div></footer>
+<script src="site.js"></script></body></html>'''
