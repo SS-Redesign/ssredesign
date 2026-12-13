@@ -288,7 +288,7 @@ summary:hover{color:var(--navy-m)}details>div{padding:0 4px 24px;max-width:72ch}
   .rows>div{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:480px){
-  :root{--head:68px}
+  :root{--head:68px;--fs-body:1rem}
   body{font-size:1rem}
   .logo-mark{height:46px}.brand-text{font-size:.85rem}
   .hero-actions .btn,.cta-actions .btn{width:100%}
