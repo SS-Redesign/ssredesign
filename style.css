@@ -205,9 +205,9 @@ summary:hover{color:var(--navy-m)}details>div{padding:0 4px 24px;max-width:72ch}
 .person-name{font:500 clamp(1.5rem,2.3vw,2rem)/1.1 var(--serif);letter-spacing:-.025em;color:#fff;margin:0 0 8px;text-wrap:balance}
 .person-role{display:block;font:600 var(--fs-sm)/1.45 var(--sans);color:rgba(255,255,255,.93);letter-spacing:.01em;max-width:34ch;margin:0}
 .person[open] .person-heading{top:25px;bottom:auto}
-.person-control{position:absolute;z-index:2;right:22px;top:22px;display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(255,255,255,.72);border-radius:50%;color:#fff;background:rgba(9,20,39,.32);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .25s,border-color .25s,transform .35s}
+.person-control{position:absolute;z-index:2;right:22px;top:auto;bottom:22px;display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(255,255,255,.72);border-radius:50%;color:#fff;background:rgba(9,20,39,.32);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .25s,border-color .25s,transform .35s}
 .person-control:before{content:"+";font:400 1.65rem/1 var(--sans);transform:translateY(-1px)}
-.person[open] .person-control{background:rgba(9,20,39,.62);transform:rotate(180deg)}
+.person[open] .person-control{top:22px;bottom:auto;background:rgba(9,20,39,.62);transform:rotate(180deg)}
 .person[open] .person-control:before{content:"−"}
 .person>summary:focus-visible{outline:3px solid var(--brass-l);outline-offset:-5px}
 .person-content{padding:23px 25px 25px;border-top:1px solid var(--line);background:#fff}
@@ -312,7 +312,7 @@ summary:hover{color:var(--navy-m)}details>div{padding:0 4px 24px;max-width:72ch}
   .logo-mark{height:46px}.brand-text{font-size:.85rem}
   .hero-actions .btn,.cta-actions .btn{width:100%}
   .cta-actions{width:100%}
-  .person-heading{left:20px;right:76px;bottom:20px}.person[open] .person-heading{top:20px}.person-control{right:16px;top:16px}.person-content{padding:20px}.timeline li{grid-template-columns:62px minmax(0,1fr);gap:12px}
+  .person-heading{left:20px;right:76px;bottom:20px}.person[open] .person-heading{top:20px}.person-control{right:16px;top:auto;bottom:16px}.person[open] .person-control{top:16px;bottom:auto}.person-content{padding:20px}.timeline li{grid-template-columns:62px minmax(0,1fr);gap:12px}
   .factbar dl{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bars li{grid-template-columns:minmax(0,1fr) auto;gap:6px 14px}
   .bars .bar-t{grid-column:1/-1;grid-row:2}.bars .bar-v{grid-column:2;grid-row:1}
