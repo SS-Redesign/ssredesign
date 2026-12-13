@@ -64,7 +64,7 @@ var vh=window.innerHeight;tiles.forEach(function(t,i){var r=t.getBoundingClientR
 window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(par)}},{passive:true});par();
 // reveal on scroll (in and out)
 if('IntersectionObserver' in window&&!RM){
-var sel='.prose>*,.sec-head,.split>:not(.prose),.path,.qualities li,.bars li,.proof,.upcoming-list li,.person,.quote,.verdict,.rows>div,.zebra li,.fig,.contact-cards>div,.term-cols>section,.mini-cards a,.docs a,.steps li,.timeline li,.cta-in>*,.foot-grid>*,.factbar dl>div,.facts>div,.accordion details,.cal-bar,.tablewrap,.form,.news-item';
+var sel='.prose>*,.sec-head,.split>:not(.prose),.path,.qualities li,.bars li,.proof,.upcoming-list li,.person,.quote,.verdict,.rows>div,.zebra li,.fig,.contact-cards>div,.term-cols>section,.mini-cards a,.docs a,.steps li,.timeline li,.cta-in>*,.foot-grid>*,.factbar dl>div,.facts>div,.accordion details,.cal-bar,.tablewrap,.form,.news-item,.post-fig,.post-text>*,.post-nav a,.news-follow';
 var els=$(sel).filter(function(e){return!e.closest('.hero,.page-hero,.nav,.search')});
 var io=new IntersectionObserver(function(es){es.forEach(function(en){en.target.classList.toggle('in',en.isIntersecting)})},{rootMargin:'-5% 0px -5% 0px'});
 els.forEach(function(e){var sib=e.parentNode.children,i=[].indexOf.call(sib,e);e.classList.add('rv');e.style.setProperty('--d',Math.min(i,6)*.07+'s');io.observe(e)})}

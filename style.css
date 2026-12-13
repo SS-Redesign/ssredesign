@@ -323,3 +323,22 @@ summary:hover{color:var(--navy-m)}details>div{padding:0 4px 24px;max-width:72ch}
 .sub-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.js .rv,.js .rv.rv-l,.js .rv.rv-r{opacity:1;transform:none;transition:none}.js .bars .bar-t i{transform:none;transition:none}html{scroll-behavior:auto}}
 .search-form input::-webkit-search-cancel-button{display:none}
+
+/* news */
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;max-width:none}
+.news-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:36px var(--gap)}
+.news-fig{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border-radius:var(--r);background:var(--navy)}
+.news-img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .3s}
+.news-card:hover .news-img{transform:scale(1.05);filter:brightness(.93)}
+.news-card .note{margin:0 0 4px;font-size:var(--fs-sm);color:var(--mute)}
+.badge{position:absolute;top:12px;left:12px;background:rgba(27,47,82,.85);color:#fff;font-size:.8rem;line-height:1;padding:6px 10px;border-radius:99px}
+.news-follow{margin-top:56px;padding-top:32px;border-top:1px solid var(--stripe)}
+.post{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:start}
+.post-fig{margin:0;border-radius:var(--r);overflow:hidden;background:var(--navy);position:sticky;top:96px}
+.post-fig img{display:block;width:100%;height:auto;max-height:80vh;object-fit:cover}
+.post-text>p:first-child{font-size:var(--fs-lead)}
+.tags{list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;padding:0;margin:18px 0 0;color:var(--mute);font-size:var(--fs-sm)}
+.post-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--gap);margin-top:48px}
+.post-nav a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:var(--stripe);border-radius:var(--r);text-decoration:none;color:var(--navy)}
+.post-nav a:hover{background:var(--sand)}.post-nav .pn-next{text-align:right}.post-nav .note{font-size:var(--fs-sm);color:var(--mute)}
+@media(max-width:820px){.post{grid-template-columns:minmax(0,1fr);gap:24px}.post-fig{position:static}}
