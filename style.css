@@ -564,3 +564,5 @@ summary:hover{color:var(--navy-m)}details>div{padding:0 4px 24px;max-width:72ch}
 @media(prefers-reduced-motion:reduce){
   .staff-photo img,.staff-photo::after,.staff-photo-static img,.staff-photo-static::after,.staff-title,.staff-chevron,.staff-chevron svg,.staff-more,.staff-more-inner{transition:none!important;transform:none!important}
 }
+
+/* Deployment marker: staff overlay cache-bust release 2026-12-13 */
