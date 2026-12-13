@@ -191,7 +191,7 @@ for gi,g in enumerate(groups):
         h,_,rest=g.partition('\n'); blks=re.split(r'^## ',rest,flags=re.M)[1:]
         body+=f'<h2>{h.strip()}</h2><div class="people">'+''.join(staffcard(*cardparse(b)) for b in blks)+'</div>'
 staff_page=shell('staff','Staff',body,'about','','The people who teach, house and look after the boys.',aside=False,wide=True)
-staff_page=staff_page.replace('href="style.css"','href="style.css?v=staff-cards-20261213b"',1)
+staff_page=staff_page.replace('href="style.css"','href="style.css?v=staff-cards-20261213c"',1)
 save('staff',staff_page)
 # departments
 t=fix(rd('departments')); intro_part,_,subj=t.partition('# The Subjects We Teach')
