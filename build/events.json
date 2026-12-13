@@ -1,1 +1,174 @@
-{"calendar": [["20261201", "Examination results due"], ["20261201", "Rugby Training begins"], ["20261204", "House Spelling Competition 6.15pm"], ["20261205", "Final Orders"], ["20261206", "Weekend Activity: Trip to London (Paradox Museum, Christmas Market & Natural History Museum)"], ["20261207", "Reports due"], ["20261207", "House Result"], ["20261208", "Junior Carol Service 6.30pm*"], ["20261209", "Senior Carol Service 6.30pm*"], ["20261210", "Tutor Reports due"], ["20261211", "House Supper 6.45pm"], ["20261212", "BIG WEEKEND"], ["20261215", "End of Term Chapel 5.30pm"], ["20261215", "Prize Giving 6.00pm"], ["20261215", "Bust Up 6.30pm"], ["20261216", "Junior Pick Up: 9am"], ["20261216", "Term Ends 9am"], ["20261216", "Senior Pick Up: 10am"], ["20270113", "Term Begins 5pm"], ["20270129", "Weekend Begins 1pm"], ["20270201", "Weekend Ends 7pm"], ["20270212", "Long Leave Begins 1pm"], ["20270221", "Long Leave Ends 7pm"], ["20270312", "Weekend Begins 1pm"], ["20270315", "Weekend Ends 7pm"], ["20270325", "Term Ends 9am"], ["20270421", "Term Begins 5pm"], ["20270430", "Weekend Begins 1pm"], ["20270503", "Weekend Ends 7pm"], ["20270514", "Weekend Begins 1pm"], ["20270517", "Weekend Ends 7pm"], ["20270528", "Long Leave Begins 1pm"], ["20270606", "Long Leave Ends 7pm"], ["20270619", "Sports Day"], ["20270619", "Weekend Begins 4pm"], ["20270621", "Weekend Ends 7pm"], ["20270707", "Term Ends 9am"]], "fixtures": [["20261202", "IAPS Rugby: U11a v. Summer Fields (a)*"], ["20261205", "Rugby v. Cottesmore: U13a, U10, U9 (h), U12, U11 (a)* SUN 6"], ["20261207", "Fives: 3 Pairs Competition (Eton)* 2pm"], ["20261210", "Fives v. Eton (h)*"], ["20261212", "Rugby v. Hall Grove: U13a, U11a (h) U12a, U10a (a)*"]]}
+{
+"calendar": [
+[
+"20261201",
+"Examination results due"
+],
+[
+"20261201",
+"Rugby Training begins"
+],
+[
+"20261204",
+"House Spelling Competition 6.15pm"
+],
+[
+"20261205",
+"Final Orders"
+],
+[
+"20261206",
+"Weekend Activity: Trip to London (Paradox Museum, Christmas Market & Natural History Museum)"
+],
+[
+"20261207",
+"Reports due"
+],
+[
+"20261207",
+"House Result"
+],
+[
+"20261208",
+"Junior Carol Service 6.30pm*"
+],
+[
+"20261209",
+"Senior Carol Service 6.30pm*"
+],
+[
+"20261210",
+"Tutor Reports due"
+],
+[
+"20261211",
+"House Supper 6.45pm"
+],
+[
+"20261212",
+"BIG WEEKEND"
+],
+[
+"20261215",
+"End of Term Chapel 5.30pm"
+],
+[
+"20261215",
+"Prize Giving 6.00pm"
+],
+[
+"20261215",
+"Bust Up 6.30pm"
+],
+[
+"20261216",
+"Junior Pick Up: 9am"
+],
+[
+"20261216",
+"Term Ends 9am"
+],
+[
+"20261216",
+"Senior Pick Up: 10am"
+],
+[
+"20270113",
+"Term Begins 5pm"
+],
+[
+"20270129",
+"Weekend Begins 1pm"
+],
+[
+"20270201",
+"Weekend Ends 7pm"
+],
+[
+"20270212",
+"Long Leave Begins 1pm"
+],
+[
+"20270221",
+"Long Leave Ends 7pm"
+],
+[
+"20270312",
+"Weekend Begins 1pm"
+],
+[
+"20270315",
+"Weekend Ends 7pm"
+],
+[
+"20270325",
+"Term Ends 9am"
+],
+[
+"20270421",
+"Term Begins 5pm"
+],
+[
+"20270430",
+"Weekend Begins 1pm"
+],
+[
+"20270503",
+"Weekend Ends 7pm"
+],
+[
+"20270514",
+"Weekend Begins 1pm"
+],
+[
+"20270517",
+"Weekend Ends 7pm"
+],
+[
+"20270528",
+"Long Leave Begins 1pm"
+],
+[
+"20270606",
+"Long Leave Ends 7pm"
+],
+[
+"20270619",
+"Sports Day"
+],
+[
+"20270619",
+"Weekend Begins 4pm"
+],
+[
+"20270621",
+"Weekend Ends 7pm"
+],
+[
+"20270707",
+"Term Ends 9am"
+]
+],
+"fixtures": [
+[
+"20261202",
+"IAPS Rugby: U11a v. Summer Fields (a)*"
+],
+[
+"20261205",
+"Rugby v. Cottesmore: U13a, U10, U9 (h), U12, U11 (a)* SUN 6"
+],
+[
+"20261207",
+"Fives: 3 Pairs Competition (Eton)* 2pm"
+],
+[
+"20261210",
+"Fives v. Eton (h)*"
+],
+[
+"20261212",
+"Rugby v. Hall Grove: U13a, U11a (h) U12a, U10a (a)*"
+]
+]
+}

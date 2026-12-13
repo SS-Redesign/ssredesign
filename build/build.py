@@ -1,7 +1,7 @@
 import pages,home,news
 import re,json,html as H
 from sitecfg import TITLE,GROUPS,EYEBROW,group_of
-OUT='/home/user/workspace/site/'
+from lib import OUTDIR as OUT
 idx=[]
 from news import NEWS
 for slug,t in [('index','Home')]+[(p,TITLE[p]) for g in GROUPS for p in g[2]]:

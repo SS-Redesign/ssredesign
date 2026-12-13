@@ -1,5 +1,8 @@
 import re,html,os
-C='/home/user/workspace/content/'
+import os as _os
+_H=_os.path.dirname(_os.path.abspath(__file__));_P=_os.path.dirname(_H)
+OUTDIR=_os.environ.get('SS_OUT') or (_P+'/' if _os.path.exists(_P+'/style.css') else _P+'/site/')
+C=_H+'/content/'
 def rd(n): return open(C+n+'.md').read()
 def esc(s): return html.escape(s,quote=False)
 def inline(s):

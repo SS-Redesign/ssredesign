@@ -1,7 +1,7 @@
 import re,os,json
 from lib import *
 from sitecfg import *
-OUT='/home/user/workspace/site/'
+from lib import OUTDIR as OUT
 EXTRA={'art':[('art-gallery/lemon.jpg','Pupil artwork: lemon'),('art-gallery/art-1.jpg','Pupil artwork'),('art-gallery/spaceship.jpg','Pupil artwork: spaceship'),('art-gallery/beach.jpg','Pupil artwork: beach'),('art-gallery/sunningdale-school.jpg','Pupil artwork: Sunningdale School'),('images/Sunningdale-Prep-School-098.jpg','Art at Sunningdale')],
 'london-bus':[('1713438277165-fb12a902-35ae-4d9f-aeed-a1353ff9cc23_1.jpg','The Sunningdale London bus')],
 'history':[('images/history.png','Sunningdale School through the years')],
