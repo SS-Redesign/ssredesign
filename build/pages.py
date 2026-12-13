@@ -177,20 +177,13 @@ def staffcard(n,r,b,h,feat=False):
     ini=''.join(w[0] for w in n.split()[:2])
     src=STAFFIMG.get(n.strip())
     im=f'<img src="{UP+src}" alt="{n}" loading="lazy" onerror="this.remove()">' if src else ''
-    role_html=f'<span class="role">{inline(r)}</span>' if r else ''
-    title=f'<span class="staff-title"><strong>{n}</strong>{role_html}</span>'
-    visual=f'{im}{title}'
-    if b or h:
-        visual+='<span class="staff-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>'
-        more=(f'<p>{inline(b)}</p>' if b else '')+(f'<p class="hobbies"><strong>Hobbies</strong> {inline(h)}</p>' if h else '')
-        return f'<article class="staff-card"><details class="staff-profile"><summary class="staff-photo">{visual}</summary><div class="staff-more"><div class="staff-more-inner">{more}</div></div></details></article>'
-    return f'<article class="staff-card"><div class="staff-photo staff-photo-static">{visual}</div></article>'
+    return f'<article class="person{" person-feat" if feat else ""}"><div class="avatar"><span aria-hidden="true">{ini}</span>{im}</div><div><h3>{n}</h3><p class="role">{inline(r)}</p>'+(f'<p>{inline(b)}</p>' if b else '')+(f'<p class="hobbies"><strong>Hobbies</strong> {inline(h)}</p>' if h else '')+'</div></article>'
 body=''
 groups=[g for g in groups if g.strip()]
 for gi,g in enumerate(groups):
     if gi==0:
         g=g.partition('\n')[2]
-        blks=re.split(r'^## ',g,flags=re.M)[1:]; body+='<h2>Teaching staff</h2><div class="people">'+''.join(staffcard(*cardparse(b)) for b in blks)+'</div>'
+        blks=re.split(r'^## ',g,flags=re.M)[1:]; body+='<h2>Teaching staff</h2><div class="people">'+''.join(staffcard(*cardparse(b),feat=(i<2)) for i,b in enumerate(blks))+'</div>'
     else:
         h,_,rest=g.partition('\n'); blks=re.split(r'^## ',rest,flags=re.M)[1:]
         body+=f'<h2>{h.strip()}</h2><div class="people">'+''.join(staffcard(*cardparse(b)) for b in blks)+'</div>'
