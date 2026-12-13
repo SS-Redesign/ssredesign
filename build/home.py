@@ -1,10 +1,12 @@
 from sitecfg import *
 from pages import save
 def ph(n,cls='ph'): return f'<div class="{cls}" style="--img:url(\'{photo(n)}\')" role="presentation"></div>'
-hero=f'''<section class="hero" style="--img:url('{photo(PH['home'])}')"><div class="wrap hero-in"><div class="hero-copy"><p class="hero-kicker">A boys’ boarding prep school in Berkshire, for ages 7 to 13</p>
+SLIDES=['DJI_0203-1-scaled','SunningdaleMay26MP_040-scaled','DJI_0229-scaled','SunningdaleMay26MP_066-scaled','DJI_0222-scaled']
+slides=''.join(f'<div class="slide" style="--img:url(\'{photo(n)}\')"></div>' for n in SLIDES)
+hero=f'''<section class="hero" aria-roledescription="carousel" aria-label="Photographs of the school"><div class="hero-slides">{slides}</div><div class="wrap hero-in"><div class="hero-copy"><p class="hero-kicker">A boys’ boarding prep school in Berkshire, for ages 7 to 13</p>
 <h1>Small enough to know every boy. <em>Big enough to change his life.</em></h1>
 <p class="hero-sub">Sunningdale is a small, family-run school within easy reach of London. We offer full boarding, weekly boarding and day places.</p>
-<div class="hero-actions"><a class="btn btn-brass" href="open-mornings.html">Book a visit</a><a class="btn btn-outline" href="headmasters-welcome.html">Read the Headmaster’s welcome</a></div></div></div></section>'''
+<div class="hero-actions"><a class="btn btn-brass" href="open-mornings.html">Book a visit</a><a class="btn btn-outline" href="headmasters-welcome.html">Read the Headmaster’s welcome</a></div></div></div><div class="hero-dots" role="group" aria-label="Choose photograph"></div></section>'''
 welcome='''<section class="section welcome"><div class="wrap split"><div><h2>Every boy becomes the best version of himself</h2></div><div class="prose">
 <p>Sunningdale is a small, family-run boys’ boarding prep school in Berkshire, within easy reach of London. We offer full boarding, weekly boarding and day places for boys aged 7 to 13. We are proud to be a boys’ school.</p>
 <p>Our size means we get to know each boy well, understand what interests him and see where he needs encouragement or a little more challenge. We’re ambitious for our boys and proud that they go on to some of the best senior schools in the country. Just as importantly, we want them to enjoy their childhood, with plenty of sport, outdoor adventure and time with their friends.</p>
