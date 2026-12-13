@@ -179,7 +179,7 @@ def staffcard(n,r,b,h,feat=False):
     im=f'<img src="{UP+src}" alt="{n}" loading="lazy" onerror="this.remove()">' if src else ''
     role_html=f'<span class="role">{inline(r)}</span>' if r else ''
     title=f'<span class="staff-title"><strong>{n}</strong>{role_html}</span>'
-    visual=f'<span class="staff-initials" aria-hidden="true">{ini}</span>{im}{title}'
+    visual=f'{im}{title}'
     if b or h:
         visual+='<span class="staff-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>'
         more=(f'<p>{inline(b)}</p>' if b else '')+(f'<p class="hobbies"><strong>Hobbies</strong> {inline(h)}</p>' if h else '')
