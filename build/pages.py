@@ -166,7 +166,7 @@ def cardparse(blk):
     h,_,rest=blk.partition('\n'); name=h.strip(); paras=[p.strip() for p in rest.split('\n\n') if p.strip()]
     role='';bio='';hob=''
     for p in paras:
-        m=re.match(r'\*\*(.+?)\s*:?\s*\*\*\s*:?\s*(.*)',p,re.S)
+        m=re.match(r'\*\*(.+?)\s*:?\s*\*\*\s*:?(.*)',p,re.S)
         if m and m.group(1).lower().startswith('hobbies'): hob=m.group(2).strip(' :')
         elif m and not role: role=m.group(1).strip(' :'); bio=m.group(2).strip(' :')
         elif not role and len(p)<70: role=p
@@ -174,10 +174,13 @@ def cardparse(blk):
     bio=re.sub(r'^[\s:*|]+','',bio)
     return name,role,bio,hob
 def staffcard(n,r,b,h,feat=False):
-    ini=''.join(w[0] for w in n.split()[:2])
     src=STAFFIMG.get(n.strip())
-    im=f'<img src="{UP+src}" alt="{n}" loading="lazy" onerror="this.remove()">' if src else ''
-    return f'<article class="person{" person-feat" if feat else ""}"><div class="avatar"><span aria-hidden="true">{ini}</span>{im}</div><div><h3>{n}</h3><p class="role">{inline(r)}</p>'+(f'<p>{inline(b)}</p>' if b else '')+(f'<p class="hobbies"><strong>Hobbies</strong> {inline(h)}</p>' if h else '')+'</div></article>'
+    im=f'<img class="person-photo" src="{UP+src}" alt="" loading="lazy" onerror="this.remove()">' if src else ''
+    content=(f'<p>{inline(b)}</p>' if b else '')+(f'<p class="hobbies"><strong>Hobbies</strong> {inline(h)}</p>' if h else '')
+    if not content: content='<p class="person-note">Please contact the school office for further information.</p>'
+    return ('<details class="person"><summary class="person-cover">'+im+
+            '<span class="person-heading"><h3 class="person-name">'+inline(n)+'</h3><span class="person-role">'+inline(r)+'</span></span>'+
+            '<span class="person-control" aria-hidden="true"></span></summary><div class="person-content">'+content+'</div></details>')
 body=''
 groups=[g for g in groups if g.strip()]
 for gi,g in enumerate(groups):
@@ -187,7 +190,9 @@ for gi,g in enumerate(groups):
     else:
         h,_,rest=g.partition('\n'); blks=re.split(r'^## ',rest,flags=re.M)[1:]
         body+=f'<h2>{h.strip()}</h2><div class="people">'+''.join(staffcard(*cardparse(b)) for b in blks)+'</div>'
-save('staff',shell('staff','Staff',body,'about','','The people who teach, house and look after the boys.',aside=False,wide=True))
+staff_page=shell('staff','Staff',body,'about','','The people who teach, house and look after the boys.',aside=False,wide=True)
+staff_page=staff_page.replace('href="style.css"','href="style.css?v=staff-cards-20261213"',1)
+save('staff',staff_page)
 # departments
 t=fix(rd('departments')); intro_part,_,subj=t.partition('# The Subjects We Teach')
 li,ri=split_h2(intro_part.replace('### The boys are taught by subject specialists throughout the school.',''))
