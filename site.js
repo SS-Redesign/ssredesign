@@ -56,25 +56,51 @@ var finished=false;function finish(){if(finished)return;finished=true;el.style.o
 a.onfinish=finish;a.oncancel=finish}
 $('details').forEach(function(d){var s=d.querySelector('summary'),c=d.querySelector('summary ~ *');if(!s||!c)return;
 if(d.classList.contains('person')){
- var panel=c,timer=null;
- function watch(closing){
+ var panel=c;
+ function animateStaff(open){
+  if(d.dataset.animating)return;
+  d.dataset.animating='1';
+  if(RM||!panel.animate){
+   if(!open)d.open=false;else d.open=true;
+   delete d.dataset.animating;return;
+  }
+  panel.style.boxSizing='border-box';
+  panel.style.overflow='hidden';
+  panel.style.willChange='height,opacity,transform';
+  var from,to;
+  if(open){
+   d.open=true;
+   panel.style.height='auto';
+   panel.style.opacity='0';
+   to=panel.getBoundingClientRect().height;
+   panel.style.height='0px';
+   panel.offsetHeight;
+   from=0;
+  }else{
+   from=panel.getBoundingClientRect().height;
+   panel.style.height=from+'px';
+   panel.offsetHeight;
+   to=0;
+  }
+  var animation=panel.animate(
+   [{height:from+'px',opacity:open?0:1,transform:open?'translateY(-9px)':'translateY(0)'},
+    {height:to+'px',opacity:open?1:0,transform:open?'translateY(0)':'translateY(-9px)'}],
+   {duration:420,easing:EASE}
+  );
   var finished=false;
   function finish(){
-   if(finished)return;finished=true;clearTimeout(timer);panel.removeEventListener('transitionend',end);
-   if(closing){d.open=false;d.classList.remove('is-closing')}
+   if(finished)return;finished=true;
+   if(!open)d.open=false;
+   panel.style.height='';panel.style.opacity='';panel.style.overflow='';
+   panel.style.boxSizing='';panel.style.willChange='';
    delete d.dataset.animating;
   }
-  function end(e){if(e.target===panel&&e.propertyName==='grid-template-rows')finish()}
-  panel.addEventListener('transitionend',end);
-  timer=setTimeout(finish,520);
+  animation.onfinish=finish;
+  animation.oncancel=finish;
  }
  s.addEventListener('click',function(e){
-  e.preventDefault();if(d.dataset.animating)return;d.dataset.animating='1';
-  if(RM){d.open=!d.open;d.classList.remove('is-closing');delete d.dataset.animating;return}
-  if(!d.open){
-   d.open=true;d.classList.add('is-closing');panel.offsetHeight;
-   requestAnimationFrame(function(){watch(false);d.classList.remove('is-closing')});
-  }else{watch(true);d.classList.add('is-closing')}
+  e.preventDefault();
+  animateStaff(!d.open);
  });
  return;
 }
