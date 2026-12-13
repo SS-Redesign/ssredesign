@@ -9,7 +9,7 @@ welcome='''<section class="section welcome"><div class="wrap split"><div><h2>Eve
 <p>Sunningdale is a small, family-run boys’ boarding prep school in Berkshire, within easy reach of London. We offer full boarding, weekly boarding and day places for boys aged 7 to 13. We are proud to be a boys’ school.</p>
 <p>Our size means we get to know each boy well, understand what interests him and see where he needs encouragement or a little more challenge. We’re ambitious for our boys and proud that they go on to some of the best senior schools in the country. Just as importantly, we want them to enjoy their childhood, with plenty of sport, outdoor adventure and time with their friends.</p>
 <p>Find out more about life at Sunningdale, or book a visit and come and see the school in action. I’d be delighted to show you and your son around.</p>
-<p class="signature">Tom Dawson<span>Headmaster</span></p>
+<p class="sign">Tom Dawson<span>Headmaster</span></p>
 <p><a class="textlink" href="headmasters-welcome.html">Read the Headmaster’s Welcome &rarr;</a></p></div></div></section>'''
 cards=[('Admissions','admissions-welcome.html','adm','SunningdaleMay26MP_023-scaled','Visits, open mornings, registration and fees.'),
 ('Academic Life','academic-life.html','acad','SunningdaleMay26MP_112-scaled','Small classes, specialist teachers and a form system that adapts to each boy.'),

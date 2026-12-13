@@ -5,6 +5,7 @@ btn&&btn.addEventListener('click',function(){var o=nav.classList.toggle('open');
 document.querySelectorAll('.sub-toggle').forEach(function(b){b.addEventListener('click',function(e){var li=b.parentNode,o=!li.classList.contains('open');document.querySelectorAll('.has-sub.open').forEach(function(x){x.classList.remove('open');x.firstChild.setAttribute('aria-expanded','false')});if(o){li.classList.add('open');b.setAttribute('aria-expanded','true')}e.stopPropagation()})});
 document.addEventListener('click',function(e){if(!e.target.closest('.has-sub'))document.querySelectorAll('.has-sub.open').forEach(function(x){x.classList.remove('open')})});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.querySelectorAll('.has-sub.open').forEach(function(x){x.classList.remove('open')})}});
+document.querySelectorAll('.to-top').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})})});
 var y=document.getElementById('yr');if(y)y.textContent=new Date().getFullYear();
 // forms -> mailto
 document.querySelectorAll('form.form').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();var ok=true,body=[];
@@ -24,7 +25,7 @@ for(var i=0;i<N;i++){var m=new Date(2026,11+i,1);var o=td(sel,'option',null,mons
 function draw(){var m=new Date(2026,11+idx,1),y=m.getFullYear(),mo=m.getMonth();sel.value=idx;g.innerHTML='';lst.innerHTML='';
 dows.forEach(function(x){td(g,'div','cal-dow',x.slice(0,3))});
 var lead=(m.getDay()+6)%7,days=new Date(y,mo+1,0).getDate(),cells=Math.ceil((lead+days)/7)*7,cnt=0;
-for(var i=0;i<cells;i++){var dn=i-lead+1,cell=td(g,'div','cal-day'+(dn<1||dn>days?' out':''));
+for(var i=0;i<cells;i++){var dn=i-lead+1,cell=td(g,'div','cal-day'+(dn<1||dn>days?' out':'')+(Math.floor(i/7)%2?' wk':''));
 if(dn>=1&&dn<=days){var dt=new Date(y,mo,dn),isT=dt.toDateString()===now.toDateString();if(isT)cell.classList.add('today');td(cell,'b',null,dn);
 var day=E.filter(function(e){return e.d.getTime()===dt.getTime()});
 day.forEach(function(e){cnt++;td(cell,'span','cal-ev'+(e.term?' term':e.leave?' leave':''),e.t);var li=td(lst,'li',e.term?'term':'');td(li,'b',null,dows[(dt.getDay()+6)%7]+' '+dn+' '+mons[mo]);td(li,'span',null,e.t)})}}

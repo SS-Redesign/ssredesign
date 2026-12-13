@@ -7,8 +7,10 @@ HERO={'about-us':'untitled-860-scaled','admissions-process':'DJI_0228-scaled','a
 VIDEO={'headmasters-welcome':'WelcomeV3.mp4','pastoral-care':'08-Sunningdale-Pastoral-Care-v1a.mp4','music':'05-Sunningdale-Music-v1a.mp4','sport':'03-Sunningdale-Sport-V2.mp4','academic-life':'02-Sunningdale-Academic-v2c.mp4','boarding':'04-Sunningdale-Boarding-v1.mp4'}
 LOGO=UP+'Sunningdale-School-On-Dark-Blue.png'
 def img(n): return UP+(n if re.search(r'\.(jpe?g|png)$',n) else n+'.jpg')
-def brand(light=False):
-    return f'<a class="brand" href="index.html" aria-label="Sunningdale School, home"><img class="logo" src="{LOGO}" alt="Sunningdale School" width="200" height="56" onerror="this.parentNode.classList.add(\'nologo\');this.remove()"><span class="brand-fallback"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-text"><span class="brand-name">Sunningdale</span><span class="brand-sub">School &middot; Berkshire</span></span></span></a>'
+def brand(full=False):
+    if full:
+        return '<a class="brand brand-full" href="index.html" aria-label="Sunningdale School, home"><img class="logo-full" src="assets/logo-full.png" alt="Sunningdale School" width="120" height="142"></a>'
+    return '<a class="brand" href="index.html" aria-label="Sunningdale School, home"><img class="logo-mark" src="assets/logo-mark.png" alt="" width="32" height="60"><span class="brand-text"><span>Sunningdale</span><span>School</span></span></a>'
 GALLERY=['SunningdaleMay26MP_126-scaled','SunningdaleMay26MP_162-scaled','SunningdaleMay26MP_192-scaled','SunningdaleMay26MP_066-scaled','SunningdaleMay26MP_001-scaled','SunningdaleMay26MP_040-scaled']
 # slug, title, group, md source (or None for custom), lede
 GROUPS=[
@@ -57,21 +59,21 @@ def page(title,desc,inner,cur=None,home=False):
     return f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc or 'Sunningdale is a small, family-run boys’ boarding prep school in Berkshire for boys aged 7 to 13.'}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Figtree:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
-<link rel="icon" href="https://www.sunningdaleschool.co.uk/wp-content/uploads/cropped-ss-logo-32x32.png"><link rel="apple-touch-icon" href="https://www.sunningdaleschool.co.uk/wp-content/uploads/cropped-ss-logo-180x180.png">
-<link rel="stylesheet" href="style.css"></head><body{' class="home"' if home else ''}>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="stylesheet" href="style.css"></head><body{' class="home"' if home else ''}><span id="top"></span>
 <a class="skip" href="#main">Skip to content</a>
 <div class="utility"><div class="wrap util-in"><span class="util-l"><a href="tel:01344620159">01344 620159</a><a class="util-mail" href="mailto:admissions@sunningdaleschool.co.uk">admissions@sunningdaleschool.co.uk</a></span><a class="util-parent" href="https://sunningdale.parents.isams.cloud/api/login/" rel="noopener">Parent Area</a></div></div>
-<header class="site-header" id="top"><div class="wrap head-in">{brand()}
+<header class="site-header"><div class="wrap head-in">{brand()}
 <button class="menu-btn" aria-expanded="false" aria-controls="nav"><span class="hamb" aria-hidden="true"></span><span class="sr">Menu</span></button>
 <nav id="nav" class="nav" aria-label="Main"><ul class="nav-list">{nav_html(cur)}</ul><a class="btn btn-brass btn-sm nav-cta" href="open-mornings.html">Book a visit</a></nav></div></header>
 {inner}
-<footer class="site-footer"><div class="wrap foot-grid"><div class="foot-brand">{brand()}<p>A small, family-run boys’ boarding prep school for boys aged 7 to 13. Full boarding, weekly boarding and day places.</p>
+<footer class="site-footer"><div class="wrap foot-grid"><div class="foot-brand">{brand(True)}<p>A small, family-run boys’ boarding prep school for boys aged 7 to 13. Full boarding, weekly boarding and day places.</p>
 <ul class="social"><li><a href="https://en-gb.facebook.com/SunningdaleSchool/" rel="noopener">Facebook</a></li><li><a href="https://twitter.com/sunningdalesch?lang=en" rel="noopener">X</a></li><li><a href="https://www.youtube.com/user/SunningdaleSchool1" rel="noopener">YouTube</a></li><li><a href="https://www.instagram.com/sunningdalesch/" rel="noopener">Instagram</a></li></ul></div>
 <div><h2 class="foot-h">Get in touch</h2><address>Sunningdale School<br>Sunningdale, Berkshire<br>SL5 9PY<br><a href="tel:01344620159">01344 620159</a><br><a href="mailto:admissions@sunningdaleschool.co.uk">admissions@sunningdaleschool.co.uk</a><br><a href="https://goo.gl/maps/4yx6L2AhoJy" rel="noopener">View on map</a></address></div>
 <div><h2 class="foot-h">Useful links</h2><ul><li><a href="contact-us.html">Contact Us</a></li><li><a href="fixture-list.html">Fixture List</a></li><li><a href="calendar.html">School Calendar</a></li><li><a href="term-dates.html">Term Dates</a></li><li><a href="news.html">News</a></li><li><a href="privacy-policy.html">Privacy Policy</a></li></ul></div>
 <div><h2 class="foot-h">School information</h2><ul><li><a href="safeguarding.html">Safeguarding</a></li><li><a href="inspection-report.html">Inspection Report</a></li><li><a href="school-policies.html">School Policies</a></li><li><a href="staff-vacancies.html">Staff Vacancies</a></li><li><a href="https://www.isc.co.uk/schools/england/berkshire/sunningdale/sunningdale-school/" rel="noopener">Independent Schools Council</a></li><li><a href="https://www.goodschoolsguide.co.uk/schools/sunningdale-school-ascot#tab_review" rel="noopener">Good Schools Guide</a></li></ul></div></div>
-<div class="wrap foot-base"><span>&copy; <span id="yr">2026</span> Sunningdale School</span><a href="#top">Back to top</a></div></footer>
+<div class="wrap foot-base"><span>&copy; <span id="yr">2026</span> Sunningdale School</span><a class="to-top" href="#top">Back to top</a></div></footer>
 <script src="site.js"></script></body></html>'''
 
 STAFFIMG={"Tom Dawson":"IMG-2657.jpg","Adrian Logue":"images/reptiles-2.jpg","Edmund Lovatt":"IMG_9907-2-scaled.jpg","Amy Dawson":"DSC_3685.jpg","Véronique Gregg":"DSC_3558.jpg","Elisabeth Dawson":"P1040692-1.jpg","Mark Guest":"DSC_3564-2.jpg","Lucy Spooner":"P1060170-2.jpg","Graham Wilson":"IMG-6587-1.jpg","Lynn Wilson":"IMG_4975.jpg","Dominic Devine":"IMG_4968.jpg","George Thomason":"IMG-6506-1.jpg","Erica Guest":"IMG-20230928-WA0002.jpg","Tom Wallace":"IMG_3184.jpg","Ben Darling":"IMG_3141.jpg","Zara Crockett":"IMG_6464-e1695021571201.jpeg","Susan Turnbull":"P1050412-2.jpg","Andrew Tidd":"IMG_9859-2.jpg","Sarah Pio":"DSC_3626-2.jpg"}

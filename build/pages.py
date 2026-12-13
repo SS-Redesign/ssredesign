@@ -25,6 +25,10 @@ def split_h2(t):
     return '',t
 def simple(slug,group,desc=''):
     lede,rest=split_h2(rd(slug))
+    if not lede:
+        t=fix(rest); m=re.search(r'\n\n([^#\n|\-][^\n]*?[.!?])(?:\s|$)',t)
+        if m: lede=m.group(1); rest=t.replace(lede,'',1).replace('\n\n \n','\n\n')
+        rest=re.sub(r'\n\n\s+','\n\n',rest)
     save(slug,shell(slug,TITLE[slug],md(rest),group,desc,inline(lede)))
 SIMPLE=['life-at-sunningdale','pastoral-care','sport','la-vacquerie','academic-life','ict','art','music','drama','catering','history','headmasters-welcome','boarding','london-bus','school-policies']
 # ---- generic
@@ -32,7 +36,7 @@ for s in ['life-at-sunningdale','pastoral-care','sport','la-vacquerie','academic
     simple(s,group_of(s))
 # headmaster's welcome: personal
 lede,rest=split_h2(rd('headmasters-welcome'))
-body=md(rest)+'<p class="signature">Tom Dawson<span>Headmaster</span></p>'
+body=md(rest)+'<p class="sign">Tom Dawson<span>Headmaster</span></p>'
 save('headmasters-welcome',shell('headmasters-welcome','Headmaster’s Welcome',body,'about','',inline(lede)))
 # about us: aims & six qualities
 t=fix(rd('about-us'))
@@ -57,25 +61,37 @@ for r in rows:
 save('daily-routine',shell('daily-routine','Daily Routine','<p>A typical day at Sunningdale, from the morning bell to evening prayers.</p><ol class="timeline">'+tl+'</ol>','life','','A busy but balanced school day.'))
 # termly events
 t=rd('termly-events'); intro=t.split('\n\n')[1]
-cols=re.findall(r'\|(Michaelmas Term|Lent Term|Summer Term)\|\n\|--\|\n((?:\|.*\|\n?)+)',t)
-cards=''.join(f'<section class="term-card"><h2>{n}</h2><ul>'+''.join(f'<li>{inline(x.strip("|"))}</li>' for x in b.strip().split('\n'))+'</ul></section>' for n,b in cols)
-save('termly-events',shell('termly-events','Termly Events','<p>'+inline(intro)+'</p><div class="term-grid">'+cards+'</div>','life','','The highlights of the school year, term by term.',wide=True))
-# term dates
-t=fix(rd('term-dates'))
-blocks=re.split(r'^## ',t,flags=re.M)[1:]
-cards=''
-for bl in blocks:
-    h,_,rest=bl.partition('\n'); lines=[l.strip() for l in rest.split('\n') if l.strip()]
-    out=f'<section class="term-card"><h2>{h.title().replace("Michaelmas","Michaelmas")}</h2>'; first=True; lab=None
-    for l in lines:
-        m=re.match(r'\*\*(.+)\*\*$',l)
-        if m: lab=m.group(1); out+=f'<h3>{lab.title()}</h3>'
-        elif first: out+=f'<p class="term-main">{l}</p>'; first=False
-        else:
-            out+=f'<p class="term-sub">{l}</p>'
-    cards+=out+'</section>'
-note='<p class="note">Dates are as currently published by the school. Please check with the school office for the latest term dates.</p>'
-save('term-dates',shell('term-dates','Term Dates','<div class="term-grid">'+cards+'</div>'+note,'news','','Terms, exeat weekends and long leaves.',wide=True))
+cols=[];
+for l in t.split('\n'):
+    l=l.strip()
+    if not l.startswith('|') or l.startswith('|--'): continue
+    x=l.strip('|').strip()
+    if x.endswith(' Term'): cols.append((x,[]))
+    elif cols: cols[-1][1].append(x)
+cards=''.join(f'<section><h2>{n}</h2><ul class="zebra">'+''.join(f'<li>{inline(x)}</li>' for x in items)+'</ul></section>' for n,items in cols)
+save('termly-events',shell('termly-events','Termly Events','<p>'+inline(intro)+'</p><div class="term-cols">'+cards+'</div>','life','','The highlights of the school year, term by term.',aside=False,wide=True))
+# term dates (taken from the school calendar)
+import datetime
+def fd(k):
+    d=datetime.date(int(k[:4]),int(k[4:6]),int(k[6:]));return d.strftime('%A ')+str(d.day)+d.strftime(' %B')
+def rng(a,b): return fd(a)+' to '+fd(b)
+cal_ev=json.load(open(os.path.join(os.path.dirname(__file__),'events.json')))['calendar']
+def first(pfx,after,before=None):
+    for k,t in cal_ev:
+        if t.startswith(pfx) and k>=after and (before is None or k<=before): return k
+def span(pfx_b,pfx_e,after,before):
+    return [(k0,k1) for k0 in [k for k,t in cal_ev if t.startswith(pfx_b) and after<=k<=before] for k1 in [min(k for k,t in cal_ev if t.startswith(pfx_e) and k>k0)]]
+def term(name,tb,te):
+    rows=[('Term',rng(tb,te),'0')]
+    for lab,pb,pe in (('Weekend','Weekend Begins','Weekend Ends'),('Long leave','Long Leave Begins','Long Leave Ends')):
+        for x,y in span(pb,pe,tb,te): rows.append((lab,rng(x,y),x))
+    rows.sort(key=lambda r:r[2])
+    return f'<h2>{name}</h2><dl class="rows">'+''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b,_ in rows)+'</dl>'
+tb1=first('Term Begins','20270101','20270201'); te1=first('Term Ends','20270201','20270401')
+tb2=first('Term Begins','20270401','20270501'); te2=first('Term Ends','20270601','20270801')
+mich='<h2>Michaelmas Term 2026</h2><dl class="rows"><div><dt>Term ends</dt><dd>'+fd('20261216')+'</dd></div></dl>'
+body='<p>Term dates for the 2026/27 school year, taken from the school calendar. Exeat weekends and long leaves are listed under each term.</p>'+mich+term('Lent Term 2027',tb1,te1)+term('Summer Term 2027',tb2,te2)+'<p class="note">Times for each weekend and long leave are on the <a href="calendar.html">school calendar</a>. Please check with the school office for the latest dates.</p>'
+save('term-dates',shell('term-dates','Term Dates',body,'news','','Terms, exeat weekends and long leaves.'))
 # leavers
 t=fix(rd('leavers-destinations')); lede,rest=split_h2(t)
 rest=re.sub(r'Over the last five years.*?\(5%\)\.','@@C@@',rest,flags=re.S)
@@ -86,7 +102,7 @@ body=md(rest).replace('<p>@@C@@</p>',chart)
 save('leavers-destinations',shell('leavers-destinations','Leavers’ Destinations',body,'adm','',inline(lede)))
 # admissions welcome
 t=fix(rd('admissions-welcome'))
-body='<p class="callout">Limited places still available for September 2025.</p>'+'''<p>Welcome to Sunningdale. We are the country’s leading family-run, boys’ boarding prep school and extremely proud of it! The school has been in the hands of the Dawson family since 1967 and we are celebrating our 150th anniversary in 2024.</p>
+body='''<p>Welcome to Sunningdale. We are the country’s leading family-run, boys’ boarding prep school and extremely proud of it! The school has been in the hands of the Dawson family since 1967 and we are celebrating our 150th anniversary in 2024.</p>
 <p>Although most of the boys board, we do have a number of day places available each year. Please get in touch for further details.</p>
 <p>I hope this website gives you an insight into what life at Sunningdale is like but please come and see for yourself. We offer individual visits on Thursday and Saturday mornings in term time. Please email <a href="mailto:admissions@sunningdaleschool.co.uk">admissions@sunningdaleschool.co.uk</a>. In addition, we hold Small Group Open Mornings (up to six families) each term on a Saturday. <a href="open-mornings.html">Please book here</a> to avoid disappointment.</p>
 <p>Either way, you will have a full tour of the school, meet the staff and get the opportunity to see for yourself what a fabulous educational experience Sunningdale could be for your son.</p>
@@ -109,22 +125,15 @@ for i in range(0,len(blocks)-1,2):
     acc+=f'<details{" open" if i==0 else ""}><summary>{inline(blocks[i])}</summary><div>{inline(blocks[i+1])}</div></details>'
 save('faqs',shell('faqs','Frequently Asked Questions','<p>Answers to the questions prospective parents ask us most.</p><div class="accordion">'+acc+'</div>','adm','','Questions from prospective parents.'))
 # fees
+def T(l,*v): 
+    labs=['Boarding, UK','Boarding, international','Day, UK','Day, international']
+    return f'<tr><th scope="row">{l}</th>'+''.join(f'<td data-label="{labs[i]}">{x}</td>' for i,x in enumerate(v))+'</tr>'
+charges=[('School fees protection','£130.00 (boarding), £100 (day) per term'),('Instrument and singing lessons','£37.50 per 40 minute lesson'),('Instrument hire','£25 per instrument (including piano) per term'),('Extra English lessons','£37.50 per 40 minute lesson'),('Learning support lessons','£37.50 per 40 minute session'),('London minibus','£20 per trip'),('Mandarin, Spanish lessons','£37.50 per 40 minute lesson'),('Personal accident insurance (compulsory)','£5.50 per term'),('School counsellor','£25 per 20 minute session')]
 fees='''<p>Details of the termly fee are outlined below. We make every effort to keep our fees as affordable as possible and as much as possible is included in the termly fee.</p>
-<h2>Fee schedule: academic year 2025 / 2026</h2>
-<div class="tablewrap"><table class="fees"><thead><tr><th rowspan="2">Termly fees (exclusive of VAT)</th><th colspan="2">Boarding</th><th colspan="2">Day</th></tr><tr><th>UK</th><th>International</th><th>UK</th><th>International</th></tr></thead><tbody>
-<tr><td>Termly fee</td><td class="num">£11,290</td><td class="num">£12,790</td><td class="num">£8,820</td><td class="num">£10,320</td></tr>
-<tr><td>Deposit <small>(held until the end of the final term)</small></td><td class="num">£750</td><td class="num">£750</td><td class="num">£750</td><td class="num">£750</td></tr></tbody></table></div>
+<h2>Fee schedule</h2><p class="note">These are the fees as published by the school for the 2025/26 academic year, exclusive of VAT. Please contact the Bursar to confirm the current fees.</p>
+<div class="tablewrap"><table class="fees"><thead><tr><th>Termly fees</th><th>Boarding, UK</th><th>Boarding, international</th><th>Day, UK</th><th>Day, international</th></tr></thead><tbody>'''+T('Termly fee','£11,290','£12,790','£8,820','£10,320')+T('Deposit <small>(held until the end of the final term)</small>','£750','£750','£750','£750')+'''</tbody></table></div>
 <h2>Additional charges</h2>
-<div class="tablewrap"><table><tbody>
-<tr><th scope="row">School fees protection</th><td>£130.00 (boarding), £100 (day) per term</td></tr>
-<tr><th scope="row">Instrument and singing lessons</th><td>£37.50 per 40 minute lesson</td></tr>
-<tr><th scope="row">Instrument hire</th><td>£25 per instrument (including piano) per term</td></tr>
-<tr><th scope="row">Extra English lessons</th><td>£37.50 per 40 minute lesson</td></tr>
-<tr><th scope="row">Learning support lessons</th><td>£37.50 per 40 minute session</td></tr>
-<tr><th scope="row">London minibus</th><td>£20 per trip</td></tr>
-<tr><th scope="row">Mandarin, Spanish lessons</th><td>£37.50 per 40 minute lesson</td></tr>
-<tr><th scope="row">Personal accident insurance (compulsory)</th><td>£5.50 per term</td></tr>
-<tr><th scope="row">School counsellor</th><td>£25 per 20 minute session</td></tr></tbody></table></div>
+<dl class="rows">'''+''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in charges)+'''</dl>
 <h2>Discounts</h2><p>We offer sibling discounts of 7.5% for the second son and 15% for the third. If any parent wishes to pay the fees for their child’s entire career at Sunningdale, they would be eligible for a reduction.</p>
 <h3>Armed Forces fee discount</h3><p>From September 2025, the amount payable for pupils funded by the Continuation of Education Allowance (CEA), will be the CEA allowance plus 10% of the full boarding fee, inclusive of VAT.</p>
 <p>If you have any questions about the fees, please contact the Bursar: <a href="mailto:bursary@sunningdaleschool.org.uk">bursary@sunningdaleschool.org.uk</a></p>'''
@@ -232,4 +241,12 @@ def cal(slug,title,kind):
     note='Term dates are on the <a href="term-dates.html">Term Dates</a> page.' if kind=='events' else 'Matches are home (h) or away (a). Fixtures marked * are subject to confirmation; please check with the school office.'
     body=f'<div class="calendar" data-kind="{kind}"><div class="cal-bar"><button type="button" class="cal-prev" aria-label="Previous month">&larr;</button><label class="sr" for="cal-sel-{kind}">Choose month</label><select class="cal-sel" id="cal-sel-{kind}"></select><button type="button" class="cal-next" aria-label="Next month">&rarr;</button></div><div class="cal-grid" role="grid" aria-live="polite"></div><ul class="cal-list"></ul><p class="cal-empty" hidden>No entries this month.</p><script type="application/json" class="cal-data">{data}</script></div><p class="note">{note} For anything not listed, please <a href="contact-us.html">contact the school office</a>.</p>'
     save(slug,shell(slug,title,body,'news','',('Dates for parents and boys through the year.' if kind=='events' else 'Matches and fixtures for every team.'),aside=False,wide=True))
-cal('calendar','School Calendar','events'); cal('fixture-list','Fixture List','fixtures')
+cal('calendar','School Calendar','events')
+fx='';cur=None
+for k,t in EV['fixtures']:
+    m=datetime.date(int(k[:4]),int(k[4:6]),1).strftime('%B %Y')
+    if m!=cur:
+        fx+=('</dl>' if cur else '')+f'<h2>{m}</h2><dl class="rows">';cur=m
+    fx+=f'<div><dt>{fd(k)}</dt><dd>{inline(t)}</dd></div>'
+fx+='</dl><p class="note">Matches are home (h) or away (a). Fixtures marked * are subject to confirmation; please check with the school office.</p>'
+save('fixture-list',shell('fixture-list','Fixture List',fx,'news','','Matches and fixtures for every team.'))
