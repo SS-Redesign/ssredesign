@@ -180,7 +180,7 @@ def staffcard(n,r,b,h,feat=False):
     if not content: content='<p class="person-note">Please contact the school office for further information.</p>'
     return ('<details class="person"><summary class="person-cover">'+im+
             '<span class="person-heading"><h3 class="person-name">'+inline(n)+'</h3><span class="person-role">'+inline(r)+'</span></span>'+
-            '<span class="person-control" aria-hidden="true"><span class="hamb staff-hamb"></span></span></summary><div class="person-content">'+content+'</div></details>')
+            '<span class="person-control" aria-hidden="true"><span class="hamb staff-hamb"></span></span></summary><div class="person-content"><div class="person-content-inner">'+content+'</div></div></details>')
 body=''
 groups=[g for g in groups if g.strip()]
 for gi,g in enumerate(groups):
@@ -191,7 +191,7 @@ for gi,g in enumerate(groups):
         h,_,rest=g.partition('\n'); blks=re.split(r'^## ',rest,flags=re.M)[1:]
         body+=f'<h2>{h.strip()}</h2><div class="people">'+''.join(staffcard(*cardparse(b)) for b in blks)+'</div>'
 staff_page=shell('staff','Staff',body,'about','','The people who teach, house and look after the boys.',aside=False,wide=True)
-staff_page=staff_page.replace('href="style.css"','href="style.css?v=staff-cards-20261213d"',1)
+staff_page=staff_page.replace('href="style.css"','href="style.css?v=staff-cards-20261213e"',1)
 save('staff',staff_page)
 # departments
 t=fix(rd('departments')); intro_part,_,subj=t.partition('# The Subjects We Teach')

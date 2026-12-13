@@ -55,6 +55,29 @@ var a=el.animate([{height:(open?0:h)+'px',opacity:open?0:1},{height:(open?h:0)+'
 var finished=false;function finish(){if(finished)return;finished=true;el.style.overflow=oldOverflow;el.style.boxSizing=oldBox;done&&done()}
 a.onfinish=finish;a.oncancel=finish}
 $('details').forEach(function(d){var s=d.querySelector('summary'),c=d.querySelector('summary ~ *');if(!s||!c)return;
+if(d.classList.contains('person')){
+ var panel=c,timer=null;
+ function watch(closing){
+  var finished=false;
+  function finish(){
+   if(finished)return;finished=true;clearTimeout(timer);panel.removeEventListener('transitionend',end);
+   if(closing){d.open=false;d.classList.remove('is-closing')}
+   delete d.dataset.animating;
+  }
+  function end(e){if(e.target===panel&&e.propertyName==='grid-template-rows')finish()}
+  panel.addEventListener('transitionend',end);
+  timer=setTimeout(finish,520);
+ }
+ s.addEventListener('click',function(e){
+  e.preventDefault();if(d.dataset.animating)return;d.dataset.animating='1';
+  if(RM){d.open=!d.open;d.classList.remove('is-closing');delete d.dataset.animating;return}
+  if(!d.open){
+   d.open=true;d.classList.add('is-closing');panel.offsetHeight;
+   requestAnimationFrame(function(){watch(false);d.classList.remove('is-closing')});
+  }else{watch(true);d.classList.add('is-closing')}
+ });
+ return;
+}
 s.addEventListener('click',function(e){e.preventDefault();if(d.dataset.busy)return;d.dataset.busy=1;
 if(!d.open){d.open=true;slide(c,true,function(){delete d.dataset.busy})}else{slide(c,false,function(){d.open=false;delete d.dataset.busy})}})});
 // header shadow once scrolled
